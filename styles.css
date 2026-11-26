@@ -180,6 +180,118 @@ code {
   margin-top: 8px;
 }
 
+.animation-block {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.animation-desc {
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+
+.animation-panel {
+  margin-top: 10px;
+}
+
+.animation-rows {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.animation-row {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.animation-row-label {
+  font-weight: bold;
+  padding-top: 18px;
+}
+
+.animation-cells {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.animation-cell {
+  min-width: 52px;
+  border: 1px solid var(--border);
+  background: #fff;
+  text-align: center;
+  flex: 0 0 auto;
+}
+
+.animation-index {
+  font-size: 0.75rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  padding: 2px 4px;
+  background: #fafafa;
+}
+
+.animation-value {
+  padding: 8px 4px;
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.animation-cell.is-current {
+  background: #dbeafe;
+  border-color: #60a5fa;
+}
+
+.animation-cell.is-compare {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.animation-cell.is-leader {
+  background: #dcfce7;
+  border-color: #22c55e;
+}
+
+.animation-vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.animation-var {
+  border: 1px solid var(--border);
+  background: #fafafa;
+  padding: 4px 8px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.9rem;
+}
+
+.animation-step-text {
+  margin: 8px 0;
+  min-height: 1.5em;
+}
+
+.animation-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.animation-control-btn {
+  margin-top: 0;
+}
+
+.animation-status {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .question-nav {
   display: flex;
   justify-content: space-between;
@@ -263,5 +375,17 @@ code {
 
   .toggle-btn {
     width: 100%;
+  }
+
+  .animation-row {
+    grid-template-columns: 50px 1fr;
+  }
+
+  .animation-cell {
+    min-width: 46px;
+  }
+
+  .animation-control-btn {
+    width: auto;
   }
 }

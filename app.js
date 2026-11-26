@@ -77,6 +77,120 @@ function findQuestion(classId, questionId) {
   return { classItem, question };
 }
 
+function renderAnimation(container, animation) {
+  const section = el("section", "animation-block");
+  section.appendChild(el("h3", null, "Animation"));
+
+  if (animation.description) {
+    section.appendChild(el("p", "animation-desc", animation.description));
+  }
+
+  const panel = el("div", "animation-panel");
+
+  const rowsWrap = el("div", "animation-rows");
+  const rowRefs = {};
+  (animation.rows || []).forEach((row) => {
+    const rowEl = el("div", "animation-row");
+    rowEl.appendChild(el("div", "animation-row-label", row.label || "arr"));
+    const cellsEl = el("div", "animation-cells");
+    const cellRefs = [];
+
+    (row.values || []).forEach((value, idx) => {
+      const cell = el("div", "animation-cell");
+      cell.appendChild(el("div", "animation-index", String(idx)));
+      cell.appendChild(el("div", "animation-value", String(value)));
+      cellsEl.appendChild(cell);
+      cellRefs.push(cell);
+    });
+
+    rowEl.appendChild(cellsEl);
+    rowsWrap.appendChild(rowEl);
+    rowRefs[row.label] = cellRefs;
+  });
+  panel.appendChild(rowsWrap);
+
+  const varsEl = el("div", "animation-vars");
+  panel.appendChild(varsEl);
+
+  const stepText = el("p", "animation-step-text");
+  panel.appendChild(stepText);
+
+  const controls = el("div", "animation-controls");
+  const prevBtn = el("button", "toggle-btn animation-control-btn", "Previous");
+  const nextBtn = el("button", "toggle-btn animation-control-btn", "Next");
+  prevBtn.type = "button";
+  nextBtn.type = "button";
+  controls.appendChild(prevBtn);
+  controls.appendChild(nextBtn);
+
+  const status = el("span", "animation-status");
+  controls.appendChild(status);
+  panel.appendChild(controls);
+
+  section.appendChild(panel);
+  container.appendChild(section);
+
+  const steps = Array.isArray(animation.steps) ? animation.steps : [];
+  let stepIndex = 0;
+
+  function clearHighlights() {
+    Object.values(rowRefs).forEach((cells) => {
+      cells.forEach((cell) => {
+        cell.classList.remove("is-current", "is-compare", "is-leader");
+      });
+    });
+  }
+
+  function renderStep(index) {
+    const step = steps[index];
+    clearHighlights();
+    clearNode(varsEl);
+
+    if (!step) {
+      stepText.textContent = "No animation steps.";
+      status.textContent = "";
+      return;
+    }
+
+    const highlights = step.highlights || {};
+    Object.entries(highlights).forEach(([rowLabel, states]) => {
+      const cells = rowRefs[rowLabel] || [];
+      Object.entries(states || {}).forEach(([state, indices]) => {
+        (indices || []).forEach((i) => {
+          const cell = cells[i];
+          if (!cell) return;
+          if (state === "current") cell.classList.add("is-current");
+          if (state === "compare" || state === "max") cell.classList.add("is-compare");
+          if (state === "leader" || state === "done" || state === "found") cell.classList.add("is-leader");
+        });
+      });
+    });
+
+    const vars = step.vars || {};
+    Object.entries(vars).forEach(([key, value]) => {
+      const item = el("span", "animation-var", `${key}: ${value}`);
+      varsEl.appendChild(item);
+    });
+
+    stepText.textContent = step.text || "";
+    status.textContent = `Step ${index + 1}/${steps.length}`;
+  }
+
+  prevBtn.addEventListener("click", () => {
+    if (!steps.length) return;
+    stepIndex = (stepIndex - 1 + steps.length) % steps.length;
+    renderStep(stepIndex);
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (!steps.length) return;
+    stepIndex = (stepIndex + 1) % steps.length;
+    renderStep(stepIndex);
+  });
+
+  renderStep(0);
+}
+
 function getOrderedQuestions() {
   const ordered = [];
   course.forEach((classItem) => {
@@ -246,6 +360,10 @@ function renderDetail(classId, questionId) {
 
   detailView.appendChild(toggleBtn);
   detailView.appendChild(solutionContainer);
+
+  if (question.animation) {
+    renderAnimation(detailView, question.animation);
+  }
 
   const ordered = getOrderedQuestions();
   const currentIndex = ordered.findIndex(

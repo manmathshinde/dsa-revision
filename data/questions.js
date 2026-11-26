@@ -66,7 +66,50 @@ i=0, arr[0]=16: 16 >= 17 -> no
 Reverse result: [17, 5, 2]
 Output: [17, 5, 2]
 */`,
-        notes: `Time: O(n), Space: O(n) for answer. Uses suffix maximum concept by scanning from right to left.`
+        notes: `Time: O(n), Space: O(n) for answer. Uses suffix maximum concept by scanning from right to left.`,
+        animation: {
+          description: "Suffix-max scan from right to left to find leaders.",
+          rows: [
+            { label: "arr", values: [16, 17, 4, 3, 5, 2] }
+          ],
+          steps: [
+            {
+              text: "Start from rightmost element. It is always a leader. maxFromRight = 2.",
+              highlights: { arr: { current: [5], leader: [5] } },
+              vars: { i: 5, "arr[i]": 2, maxFromRight: 2, leaders: "[2]" }
+            },
+            {
+              text: "i=4, arr[4]=5 >= maxFromRight(2), so 5 is a leader. Update maxFromRight.",
+              highlights: { arr: { current: [4], leader: [4, 5] } },
+              vars: { i: 4, "arr[i]": 5, maxFromRight: 5, leaders: "[2, 5]" }
+            },
+            {
+              text: "i=3, arr[3]=3 < maxFromRight(5), so 3 is not a leader.",
+              highlights: { arr: { current: [3], leader: [4, 5] } },
+              vars: { i: 3, "arr[i]": 3, maxFromRight: 5, leaders: "[2, 5]" }
+            },
+            {
+              text: "i=2, arr[2]=4 < maxFromRight(5), so 4 is not a leader.",
+              highlights: { arr: { current: [2], leader: [4, 5] } },
+              vars: { i: 2, "arr[i]": 4, maxFromRight: 5, leaders: "[2, 5]" }
+            },
+            {
+              text: "i=1, arr[1]=17 >= maxFromRight(5), so 17 is a leader. Update maxFromRight.",
+              highlights: { arr: { current: [1], leader: [1, 4, 5] } },
+              vars: { i: 1, "arr[i]": 17, maxFromRight: 17, leaders: "[2, 5, 17]" }
+            },
+            {
+              text: "i=0, arr[0]=16 < maxFromRight(17), so 16 is not a leader.",
+              highlights: { arr: { current: [0], leader: [1, 4, 5] } },
+              vars: { i: 0, "arr[i]": 16, maxFromRight: 17, leaders: "[2, 5, 17]" }
+            },
+            {
+              text: "Scan complete. Reverse collected leaders to get original order.",
+              highlights: { arr: { leader: [1, 4, 5] } },
+              vars: { result: "[17, 5, 2]" }
+            }
+          ]
+        }
       },
       {
         id: "equilibrium-point",
@@ -164,7 +207,42 @@ Check each index i:
 
 Output: 3
 */`,
-        notes: `Time: O(n), Space: O(n). Uses prefix sum and suffix sum arrays, matching the requested approach.`
+        notes: `Time: O(n), Space: O(n). Uses prefix sum and suffix sum arrays, matching the requested approach.`,
+        animation: {
+          description: "Build prefix/suffix sums, then compare ls and rs at each index.",
+          rows: [
+            { label: "arr", values: [1, 3, 5, 2, 2] },
+            { label: "ps", values: [1, 4, 9, 11, 13] },
+            { label: "ss", values: [13, 12, 9, 4, 2] }
+          ],
+          steps: [
+            {
+              text: "Prefix sums ps: ps[0]=1, then ps[i]=ps[i-1]+arr[i].",
+              highlights: { arr: { leader: [0, 1, 2, 3, 4] }, ps: { leader: [0, 1, 2, 3, 4] } },
+              vars: { ps: "[1, 4, 9, 11, 13]" }
+            },
+            {
+              text: "Suffix sums ss: ss[n-1]=2, then ss[i]=ss[i+1]+arr[i] moving left.",
+              highlights: { arr: { leader: [0, 1, 2, 3, 4] }, ss: { leader: [0, 1, 2, 3, 4] } },
+              vars: { ss: "[13, 12, 9, 4, 2]" }
+            },
+            {
+              text: "i=0: ls=0 (no left side), rs=ss[1]=12. ls != rs.",
+              highlights: { arr: { current: [0] }, ss: { compare: [1] } },
+              vars: { i: 0, ls: 0, rs: 12, "ls == rs": "false" }
+            },
+            {
+              text: "i=1: ls=ps[0]=1, rs=ss[2]=9. ls != rs.",
+              highlights: { arr: { current: [1] }, ps: { compare: [0] }, ss: { compare: [2] } },
+              vars: { i: 1, ls: 1, rs: 9, "ls == rs": "false" }
+            },
+            {
+              text: "i=2: ls=ps[1]=4, rs=ss[3]=4. ls == rs, equilibrium found.",
+              highlights: { arr: { current: [2], leader: [2] }, ps: { compare: [1] }, ss: { compare: [3] } },
+              vars: { i: 2, ls: 4, rs: 4, "ls == rs": "true", result: "3 (1-based)" }
+            }
+          ]
+        }
       },
       {
         id: "sum-of-queries",
