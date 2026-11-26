@@ -1149,6 +1149,767 @@ With non-negative numbers, sliding window is an efficient way to find target.
           ]
         }
       }
+    ],
+    practiceQuestions: [
+      {
+        id: "maximum-index",
+        title: "Maximum Index",
+        topic: "Arrays",
+        difficulty: "Medium",
+        source: "https://www.geeksforgeeks.org/problems/maximum-index3307/0",
+        problem: `Given an array arr[], find the maximum value of j - i such that arr[i] <= arr[j] and i <= j.`,
+        examples: [
+          { input: `arr = [1, 10]`, output: `1` },
+          { input: `arr = [34, 8, 10, 3, 2, 80, 30, 33, 1]`, output: `6`, explanation: `arr[1]=8 <= arr[7]=33, j-i = 6.` }
+        ],
+        solution: `class Solution {
+    int maxIndexDiff(int[] arr) {
+        int n = arr.length;
+        int[] lMin = new int[n]; // prefix minimum
+        int[] rMax = new int[n]; // suffix maximum
+
+        lMin[0] = arr[0];
+        for (int i = 1; i < n; i++) {
+            lMin[i] = Math.min(arr[i], lMin[i - 1]); // smallest value from left up to i
+        }
+
+        rMax[n - 1] = arr[n - 1];
+        for (int j = n - 2; j >= 0; j--) {
+            rMax[j] = Math.max(arr[j], rMax[j + 1]); // largest value from right up to j
+        }
+
+        int i = 0, j = 0, ans = -1;
+        // Two pointers over lMin and rMax.
+        while (i < n && j < n) {
+            if (lMin[i] <= rMax[j]) {
+                ans = Math.max(ans, j - i); // valid pair, try bigger gap
+                j++;
+            } else {
+                i++; // need smaller left min
+            }
+        }
+        return ans;
+    }
+}
+
+/*
+Example walkthrough:
+arr  = [34,8,10,3,2,80,30,33,1]
+lMin = [34,8,8,3,2,2,2,2,1]
+rMax = [80,80,80,80,80,80,33,33,1]
+
+i=0,j=0: 34<=80 -> ans=0, j=1
+...
+i=1,j=7: 8<=33  -> ans=6, j=8
+i=1,j=8: 8<=1   -> i=2 ... ends
+Output: 6
+*/`,
+        notes: `Time: O(n), Space: O(n). Uses prefix min and suffix max arrays.`,
+        animation: {
+          description: "Prefix min + suffix max, then two pointers to maximize j-i.",
+          rows: [{ label: "arr", values: [34, 8, 10, 3, 2, 80, 30, 33, 1] }, { label: "lMin", values: [34, 8, 8, 3, 2, 2, 2, 2, 1] }, { label: "rMax", values: [80, 80, 80, 80, 80, 80, 33, 33, 1] }],
+          steps: [
+            { text: "Build lMin prefix minimums and rMax suffix maximums.", highlights: { lMin: { leader: [0,1,2,3,4,5,6,7,8] }, rMax: { leader: [0,1,2,3,4,5,6,7,8] } }, vars: { lMin: "[34,8,8,3,2,2,2,2,1]", rMax: "[80,80,80,80,80,80,33,33,1]" } },
+            { text: "i=0,j=0: lMin[0]<=rMax[0] (34<=80), ans=0, j++.", highlights: { lMin: { current: [0] }, rMax: { compare: [0] } }, vars: { i: 0, j: 1, ans: 0 } },
+            { text: "i=1,j=7: lMin[1]<=rMax[7] (8<=33), ans=max(5,6)=6, j++.", highlights: { lMin: { current: [1] }, rMax: { compare: [7] } }, vars: { i: 1, j: 8, ans: 6 } },
+            { text: "i=1,j=8: lMin[1]<=rMax[8] (8<=1) is false, i++.", highlights: { lMin: { current: [1] }, rMax: { compare: [8] } }, vars: { i: 2, j: 8, ans: 6 } },
+            { text: "Pointers finish. Maximum index difference is 6.", highlights: { arr: { leader: [1, 7] } }, vars: { result: 6 } }
+          ]
+        }
+      },
+      {
+        id: "move-all-zeroes-to-end",
+        title: "Move All Zeroes to End",
+        topic: "Arrays",
+        difficulty: "Easy",
+        source: "https://www.geeksforgeeks.org/problems/move-all-zeroes-to-end-of-array0751/1",
+        problem: `Given an array arr[], push all zeros to the end while maintaining the order of non-zero elements. Do it in place.`,
+        examples: [
+          { input: `arr = [1, 2, 0, 4, 3, 0, 5, 0]`, output: `[1, 2, 4, 3, 5, 0, 0, 0]` },
+          { input: `arr = [0, 0, 1, 2]`, output: `[1, 2, 0, 0]` }
+        ],
+        solution: `class Solution {
+    void pushZerosToEnd(int[] arr) {
+        int insertPos = 0; // position for next non-zero
+
+        // Move all non-zero elements to front in order.
+        for (int i = 0; i < arr.length; i++) {
+            if (arr[i] != 0) {
+                arr[insertPos] = arr[i];
+                insertPos++;
+            }
+        }
+
+        // Fill remaining positions with zeros.
+        while (insertPos < arr.length) {
+            arr[insertPos] = 0;
+            insertPos++;
+        }
+    }
+}
+
+/*
+Example walkthrough:
+arr = [1,2,0,4,3,0,5,0], insertPos=0
+
+i=0,1!=0 -> arr[0]=1, insertPos=1
+i=1,2!=0 -> arr[1]=2, insertPos=2
+i=2,0    -> skip
+i=3,4!=0 -> arr[2]=4, insertPos=3
+i=4,3!=0 -> arr[3]=3, insertPos=4
+i=5,0    -> skip
+i=6,5!=0 -> arr[4]=5, insertPos=5
+i=7,0    -> skip
+
+Fill zeros: arr[5]=0,arr[6]=0,arr[7]=0
+Output: [1,2,4,3,5,0,0,0]
+*/`,
+        notes: `Time: O(n), Space: O(1). Stable compaction of non-zero elements.`,
+        animation: {
+          description: "Copy non-zero elements forward, then fill remaining with zeros.",
+          rows: [{ label: "arr", values: [1, 2, 0, 4, 3, 0, 5, 0] }],
+          steps: [
+            { text: "i=0: value 1 is non-zero, place at insertPos 0.", highlights: { arr: { current: [0], leader: [0] } }, vars: { insertPos: 1, arr: "[1,2,0,4,3,0,5,0]" } },
+            { text: "i=1: value 2 non-zero, place at insertPos 1.", highlights: { arr: { current: [1], leader: [0,1] } }, vars: { insertPos: 2, arr: "[1,2,0,4,3,0,5,0]" } },
+            { text: "i=3: value 4 non-zero, place at insertPos 2.", highlights: { arr: { current: [3], leader: [0,1,2] } }, vars: { insertPos: 3, arr: "[1,2,4,4,3,0,5,0]" } },
+            { text: "i=4,6: place 3 and 5; then fill rest with zeros.", highlights: { arr: { leader: [0,1,2,3,4] } }, vars: { insertPos: 5, arr: "[1,2,4,3,5,0,5,0]" } },
+            { text: "Final array after filling zeros.", highlights: { arr: { leader: [0,1,2,3,4] } }, vars: { result: "[1,2,4,3,5,0,0,0]" } }
+          ]
+        }
+      },
+      {
+        id: "rotate-array",
+        title: "Rotate Array",
+        topic: "Arrays",
+        difficulty: "Medium",
+        source: "https://www.geeksforgeeks.org/problems/rotate-array-by-n-elements-1587115621/1",
+        problem: `Given an array arr[], rotate the array to the left (counter-clockwise) by d steps. Do the change in place.`,
+        examples: [
+          { input: `arr = [1, 2, 3, 4, 5], d = 2`, output: `[3, 4, 5, 1, 2]` },
+          { input: `arr = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20], d = 3`, output: `[8, 10, 12, 14, 16, 18, 20, 2, 4, 6]` }
+        ],
+        solution: `class Solution {
+    static void rotateArr(int[] arr, int d) {
+        int n = arr.length;
+        d = d % n; // handle d >= n
+        if (d == 0) return;
+
+        // Reversal algorithm for left rotation by d.
+        reverse(arr, 0, d - 1);   // reverse first d elements
+        reverse(arr, d, n - 1);   // reverse remaining elements
+        reverse(arr, 0, n - 1);   // reverse whole array
+    }
+
+    static void reverse(int[] arr, int l, int r) {
+        while (l < r) {
+            int temp = arr[l];
+            arr[l] = arr[r];
+            arr[r] = temp;
+            l++;
+            r--;
+        }
+    }
+}
+
+/*
+Example walkthrough:
+arr = [1,2,3,4,5], d=2
+
+reverse(0,1): [2,1,3,4,5]
+reverse(2,4): [2,1,5,4,3]
+reverse(0,4): [3,4,5,1,2]
+
+Output: [3,4,5,1,2]
+*/`,
+        notes: `Time: O(n), Space: O(1). Reversal algorithm; uses in-place swaps.`,
+        animation: {
+          description: "Left rotate by d using three reversals.",
+          rows: [{ label: "arr", values: [1, 2, 3, 4, 5] }],
+          steps: [
+            { text: "Initial array, d=2.", highlights: { arr: { compare: [0,1,2,3,4] } }, vars: { arr: "[1,2,3,4,5]", d: 2 } },
+            { text: "Reverse first d elements [0..1]: [1,2] -> [2,1].", highlights: { arr: { current: [0,1] } }, vars: { arr: "[2,1,3,4,5]" } },
+            { text: "Reverse remaining [2..4]: [3,4,5] -> [5,4,3].", highlights: { arr: { current: [2,3,4] } }, vars: { arr: "[2,1,5,4,3]" } },
+            { text: "Reverse whole array [0..4].", highlights: { arr: { leader: [0,1,2,3,4] } }, vars: { result: "[3,4,5,1,2]" } }
+          ]
+        }
+      },
+      {
+        id: "maximum-circular-subarray-sum",
+        title: "Maximum Circular Subarray Sum",
+        topic: "Arrays",
+        difficulty: "Hard",
+        source: "https://www.geeksforgeeks.org/dsa/maximum-contiguous-circular-sum/",
+        problem: `Given a circular array arr[], find the maximum sum of a non-empty subarray. The subarray can wrap around the end to the beginning.`,
+        examples: [
+          { input: `arr = [8, -8, 9, -9, 10, -11, 12]`, output: `22`, explanation: `Subarray [12, 8, -8, 9, -9, 10] wraps around.` },
+          { input: `arr = [10, -3, -4, 7, 6, 5, -4, -1]`, output: `23` }
+        ],
+        solution: `class Solution {
+    public int maxCircularSum(int[] arr) {
+        int total = 0;
+        int maxEnding = arr[0], maxSoFar = arr[0]; // Kadane for max
+        int minEnding = arr[0], minSoFar = arr[0]; // Kadane for min
+
+        for (int i = 0; i < arr.length; i++) {
+            total += arr[i];
+            if (i > 0) {
+                maxEnding = Math.max(arr[i], maxEnding + arr[i]);
+                maxSoFar = Math.max(maxSoFar, maxEnding);
+
+                minEnding = Math.min(arr[i], minEnding + arr[i]);
+                minSoFar = Math.min(minSoFar, minEnding);
+            }
+        }
+
+        // If all numbers are negative, maxSoFar is answer.
+        if (maxSoFar < 0) return maxSoFar;
+
+        // Max of normal subarray and circular subarray (total - minSubarray).
+        return Math.max(maxSoFar, total - minSoFar);
+    }
+}
+
+/*
+Example walkthrough:
+arr = [8,-8,9,-9,10,-11,12]
+
+Normal max (Kadane): 12
+Total sum: 11
+Min subarray sum: -11 (from -8,9,-9,10,-11 => -9? actually min subarray is -11 at index 5)
+Computed minSoFar gives minimum contiguous sum; circular max = total-minSoFar.
+Result: 22
+*/`,
+        notes: `Time: O(n), Space: O(1). Combines normal Kadane max and min subarray for wrap-around case.`,
+        animation: {
+          description: "Answer is max(normal Kadane max, total - min subarray sum).",
+          rows: [{ label: "arr", values: [8, -8, 9, -9, 10, -11, 12] }],
+          steps: [
+            { text: "Normal Kadane finds max contiguous sum = 12.", highlights: { arr: { leader: [6] } }, vars: { maxNormal: 12 } },
+            { text: "Compute total sum of array = 11.", highlights: { arr: { compare: [0,1,2,3,4,5,6] } }, vars: { total: 11 } },
+            { text: "Find min contiguous subarray sum = -11 (element -11).", highlights: { arr: { current: [5] } }, vars: { minSubarray: -11 } },
+            { text: "Circular candidate = total - minSubarray = 11 - (-11) = 22.", highlights: { arr: { leader: [6,0,1,2,3,4] } }, vars: { circular: 22 } },
+            { text: "Result = max(12, 22) = 22.", highlights: { arr: { leader: [6,0,1,2,3,4] } }, vars: { result: 22 } }
+          ]
+        }
+      },
+      {
+        id: "majority-element-practice",
+        title: "Majority Element",
+        topic: "Arrays",
+        difficulty: "Medium",
+        source: "https://www.geeksforgeeks.org/problems/majority-element-1587115620/1",
+        problem: `Given an array arr[], find the majority element. A majority element appears more than floor(n/2) times. If none exists, return -1.`,
+        examples: [
+          { input: `arr = [3, 1, 3, 3, 2]`, output: `3` },
+          { input: `arr = [7]`, output: `7` },
+          { input: `arr = [2, 13]`, output: `-1` }
+        ],
+        solution: `class Solution {
+    int majorityElement(int[] arr) {
+        // Phase 1: Boyer-Moore voting to find candidate.
+        int candidate = 0, count = 0;
+        for (int num : arr) {
+            if (count == 0) {
+                candidate = num; // pick new candidate
+            }
+            count += (num == candidate) ? 1 : -1;
+        }
+
+        // Phase 2: verify candidate actually appears > n/2 times.
+        int freq = 0;
+        for (int num : arr) {
+            if (num == candidate) freq++;
+        }
+        return freq > arr.length / 2 ? candidate : -1;
+    }
+}
+
+/*
+Example walkthrough:
+arr = [3,1,3,3,2]
+
+Phase 1:
+num=3: count==0 -> cand=3, count=1
+num=1: different -> count=0
+num=3: count==0 -> cand=3, count=1
+num=3: same      -> count=2
+num=2: different -> count=1
+candidate=3
+
+Phase 2: freq of 3 is 3 > 2 -> return 3
+*/`,
+        notes: `Time: O(n), Space: O(1). Boyer-Moore Majority Vote algorithm.`,
+        animation: {
+          description: "Boyer-Moore: pick candidate, then verify frequency.",
+          rows: [{ label: "arr", values: [3, 1, 3, 3, 2] }],
+          steps: [
+            { text: "num=3, count=0 -> candidate=3, count=1.", highlights: { arr: { current: [0] } }, vars: { candidate: 3, count: 1 } },
+            { text: "num=1 differs -> count becomes 0.", highlights: { arr: { current: [1] } }, vars: { candidate: 3, count: 0 } },
+            { text: "num=3, count=0 -> candidate=3, count=1.", highlights: { arr: { current: [2] } }, vars: { candidate: 3, count: 1 } },
+            { text: "num=3 same -> count=2. num=2 differs -> count=1.", highlights: { arr: { current: [4] } }, vars: { candidate: 3, count: 1 } },
+            { text: "Verify: 3 appears 3 times > 5/2. Majority is 3.", highlights: { arr: { leader: [0,2,3] } }, vars: { result: 3 } }
+          ]
+        }
+      },
+      {
+        id: "smallest-positive-missing-number",
+        title: "Smallest Positive Missing Number",
+        topic: "Arrays",
+        difficulty: "Medium",
+        source: "https://www.geeksforgeeks.org/problems/smallest-positive-missing-number-1587115621/1",
+        problem: `Given an array arr[], find the smallest positive number missing from the array.`,
+        examples: [
+          { input: `arr = [2, -3, 4, 1, 1, 7]`, output: `3` },
+          { input: `arr = [5, 3, 2, 5, 1]`, output: `4` },
+          { input: `arr = [-8, 0, -1, -4, -3]`, output: `1` }
+        ],
+        solution: `class Solution {
+    public int missingNumber(int[] arr) {
+        int n = arr.length;
+
+        // Place each value x in range [1,n] at index x-1 using index marking/cyclic placement.
+        for (int i = 0; i < n; i++) {
+            while (arr[i] >= 1 && arr[i] <= n && arr[arr[i] - 1] != arr[i]) {
+                int correctIdx = arr[i] - 1;
+                int temp = arr[correctIdx];
+                arr[correctIdx] = arr[i];
+                arr[i] = temp;
+            }
+        }
+
+        // First index where arr[i] != i+1 gives missing positive.
+        for (int i = 0; i < n; i++) {
+            if (arr[i] != i + 1) return i + 1;
+        }
+        return n + 1;
+    }
+}
+
+/*
+Example walkthrough:
+arr = [2,-3,4,1,1,7]
+
+After cyclic placement: [1,2,-3,4,1,7]
+Index 0 has 1 ok, index 1 has 2 ok, index 2 has -3 != 3
+Missing smallest positive = 3
+
+Output: 3
+*/`,
+        notes: `Time: O(n), Space: O(1). Cyclic placement/index mapping for 1..n.`,
+        animation: {
+          description: "Place numbers 1..n at their correct index, then find first mismatch.",
+          rows: [{ label: "arr", values: [1, 2, -3, 4, 1, 7] }, { label: "idx", values: [1, 2, 3, 4, 5, 6] }],
+          steps: [
+            { text: "After cyclic placement, array becomes [1,2,-3,4,1,7].", highlights: { arr: { leader: [0,1,3] } }, vars: { arr: "[1,2,-3,4,1,7]" } },
+            { text: "Check index 0: value 1 == 1, ok.", highlights: { arr: { current: [0] }, idx: { compare: [0] } }, vars: { expected: 1, actual: 1 } },
+            { text: "Check index 1: value 2 == 2, ok.", highlights: { arr: { current: [1] }, idx: { compare: [1] } }, vars: { expected: 2, actual: 2 } },
+            { text: "Check index 2: value -3 != 3, missing positive found.", highlights: { arr: { current: [2] }, idx: { compare: [2] } }, vars: { expected: 3, actual: -3, result: 3 } }
+          ]
+        }
+      },
+      {
+        id: "happiest-triplet",
+        title: "Happiest Triplet / Smallest Difference Triplet",
+        topic: "Arrays",
+        difficulty: "Medium",
+        source: "https://www.geeksforgeeks.org/problems/happiest-triplet2921/1",
+        problem: `Given three arrays of same size, pick one element from each array to form a triplet such that (max - min) of the triplet is minimum. If tie, choose triplet with larger sum.`,
+        examples: [
+          { input: `a=[5,2,8], b=[10,7,12], c=[9,14,6]`, output: `[7, 6, 5]`, explanation: `Difference 2 is minimum; triplet shown in decreasing order as per GFG.` }
+        ],
+        solution: `class Solution {
+    int[] smallestDiff(int[] a, int[] b, int[] c) {
+        Arrays.sort(a);
+        Arrays.sort(b);
+        Arrays.sort(c);
+        int i = 0, j = 0, k = 0;
+        int n = a.length;
+        int bestDiff = Integer.MAX_VALUE, bestSum = Integer.MAX_VALUE;
+        int[] best = new int[3];
+
+        while (i < n && j < n && k < n) {
+            int minVal = Math.min(a[i], Math.min(b[j], c[k]));
+            int maxVal = Math.max(a[i], Math.max(b[j], c[k]));
+            int diff = maxVal - minVal;
+            int sum = a[i] + b[j] + c[k];
+
+            if (diff < bestDiff || (diff == bestDiff && sum > bestSum)) {
+                bestDiff = diff;
+                bestSum = sum;
+                best[0] = a[i]; best[1] = b[j]; best[2] = c[k];
+            }
+
+            // Move pointer of minimum value to try reducing difference.
+            if (minVal == a[i]) i++;
+            else if (minVal == b[j]) j++;
+            else k++;
+        }
+
+        Arrays.sort(best);
+        // return in decreasing order for GFG format
+        return new int[]{best[2], best[1], best[0]};
+    }
+}
+
+/*
+Example walkthrough:
+a=[2,5,8], b=[7,10,12], c=[6,9,14]
+i=j=k=0: triplet (2,7,6), diff=5, move i (min 2)
+i=1,j=0,k=0: (5,7,6), diff=2, best, move i (min 5)
+...
+Best triplet has difference 2: [5,6,7] => output [7,6,5]
+*/`,
+        notes: `Time: O(n log n), Space: O(1) extra. Sort arrays and use three pointers, advancing min pointer.`,
+        animation: {
+          description: "Sort all arrays, use 3 pointers, advance pointer at minimum value.",
+          rows: [{ label: "a", values: [2, 5, 8] }, { label: "b", values: [7, 10, 12] }, { label: "c", values: [6, 9, 14] }],
+          steps: [
+            { text: "Sorted arrays. i=j=k=0: values (2,7,6), diff=5.", highlights: { a: { current: [0] }, b: { current: [0] }, c: { current: [0] } }, vars: { diff: 5, best: "(2,7,6)" } },
+            { text: "Min is 2 in a, move i. i=1: (5,7,6), diff=2, new best.", highlights: { a: { current: [1] }, b: { current: [0] }, c: { current: [0] } }, vars: { diff: 2, best: "(5,7,6)" } },
+            { text: "Min is 5 in a, move i. i=2: (8,7,6), diff=2, sum not better.", highlights: { a: { current: [2] }, b: { current: [0] }, c: { current: [0] } }, vars: { diff: 2, best: "(5,7,6)" } },
+            { text: "Continue pointers; best remains diff 2. Return [7,6,5].", highlights: { a: { leader: [1] }, b: { leader: [0] }, c: { leader: [0] } }, vars: { result: "[7,6,5]" } }
+          ]
+        }
+      },
+      {
+        id: "next-permutation",
+        title: "Next Permutation",
+        topic: "Arrays",
+        difficulty: "Medium",
+        source: "https://www.geeksforgeeks.org/problems/next-permutation5226/1",
+        problem: `Given an array of integers representing a permutation, rearrange it into the next lexicographically greater permutation. If not possible, rearrange to the lowest possible order (sorted ascending).`,
+        examples: [
+          { input: `arr = [2, 4, 1, 7, 5, 0]`, output: `[2, 4, 5, 0, 1, 7]` },
+          { input: `arr = [3, 2, 1]`, output: `[1, 2, 3]` }
+        ],
+        solution: `class Solution {
+    void nextPermutation(int[] arr) {
+        int n = arr.length;
+
+        // 1) Find pivot: first index from right where arr[i] < arr[i+1].
+        int pivot = -1;
+        for (int i = n - 2; i >= 0; i--) {
+            if (arr[i] < arr[i + 1]) {
+                pivot = i;
+                break;
+            }
+        }
+
+        // If no pivot, array is descending -> reverse whole array.
+        if (pivot == -1) {
+            reverse(arr, 0, n - 1);
+            return;
+        }
+
+        // 2) Find rightmost element greater than pivot.
+        for (int i = n - 1; i > pivot; i--) {
+            if (arr[i] > arr[pivot]) {
+                swap(arr, i, pivot);
+                break;
+            }
+        }
+
+        // 3) Reverse suffix after pivot to get smallest order.
+        reverse(arr, pivot + 1, n - 1);
+    }
+
+    void swap(int[] arr, int i, int j) {
+        int t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+
+    void reverse(int[] arr, int l, int r) {
+        while (l < r) { swap(arr, l++, r--); }
+    }
+}
+
+/*
+Example walkthrough:
+arr = [2,4,1,7,5,0]
+
+Step 1: pivot at index 2 (1 < 7)
+Step 2: rightmost > 1 is 5 at index 4 -> swap => [2,4,5,7,1,0]
+Step 3: reverse suffix after index 2 => [2,4,5,0,1,7]
+
+Output: [2,4,5,0,1,7]
+*/`,
+        notes: `Time: O(n), Space: O(1). Pivot + swap with next greater from right + reverse suffix.`,
+        animation: {
+          description: "Find pivot, swap with next greater on right, reverse suffix.",
+          rows: [{ label: "arr", values: [2, 4, 1, 7, 5, 0] }],
+          steps: [
+            { text: "Find pivot from right: index 2 (1 < 7).", highlights: { arr: { current: [2], compare: [3] } }, vars: { pivot: 2, "arr[pivot]": 1 } },
+            { text: "Find rightmost element > 1: index 4 (value 5). Swap.", highlights: { arr: { current: [2, 4] } }, vars: { arr: "[2,4,5,7,1,0]" } },
+            { text: "Reverse suffix after pivot (indices 3..5).", highlights: { arr: { leader: [3,4,5] } }, vars: { suffix: "[7,1,0]->[0,1,7]" } },
+            { text: "Next permutation result.", highlights: { arr: { leader: [0,1,2,3,4,5] } }, vars: { result: "[2,4,5,0,1,7]" } }
+          ]
+        }
+      },
+      {
+        id: "stock-buy-and-sell-limit-1",
+        title: "Stock Buy and Sell (Limit of 1)",
+        topic: "Arrays",
+        difficulty: "Easy",
+        source: "https://www.geeksforgeeks.org/problems/buy-stock-2/1",
+        problem: `Given an array prices[] where prices[i] is the stock price on day i, find the maximum profit you can achieve by making at most one transaction (buy once and sell once). Return 0 if no profit is possible.`,
+        examples: [
+          { input: `prices = [7, 10, 1, 3, 6, 9, 2]`, output: `8`, explanation: `Buy at 1, sell at 9.` },
+          { input: `prices = [7, 6, 4, 3, 1]`, output: `0` }
+        ],
+        solution: `class Solution {
+    public int maximumProfit(int[] prices) {
+        int minPrice = Integer.MAX_VALUE; // minimum price so far (best day to buy)
+        int maxProfit = 0;
+
+        for (int price : prices) {
+            // Update minimum buying price.
+            if (price < minPrice) {
+                minPrice = price;
+            } else {
+                // Check profit if sold today.
+                maxProfit = Math.max(maxProfit, price - minPrice);
+            }
+        }
+        return maxProfit;
+    }
+}
+
+/*
+Example walkthrough:
+prices = [7,10,1,3,6,9,2]
+
+7:  minPrice=7, profit=0
+10: profit=max(0,10-7)=3
+1:  minPrice=1
+3:  profit=max(3,3-1)=3
+6:  profit=max(3,6-1)=5
+9:  profit=max(5,9-1)=8
+2:  profit=max(8,2-1)=8
+
+Output: 8
+*/`,
+        notes: `Time: O(n), Space: O(1). Track prefix minimum price and best profit so far.`,
+        animation: {
+          description: "Track minimum price seen so far; compute profit if sold today.",
+          rows: [{ label: "price", values: [7, 10, 1, 3, 6, 9, 2] }],
+          steps: [
+            { text: "Day 0: price 7, minPrice=7, maxProfit=0.", highlights: { price: { current: [0] } }, vars: { minPrice: 7, maxProfit: 0 } },
+            { text: "Day 1: price 10, profit 10-7=3.", highlights: { price: { current: [1], compare: [0] } }, vars: { minPrice: 7, maxProfit: 3 } },
+            { text: "Day 2: price 1 is new minPrice.", highlights: { price: { current: [2], leader: [2] } }, vars: { minPrice: 1, maxProfit: 3 } },
+            { text: "Day 5: price 9, profit 9-1=8 (best).", highlights: { price: { current: [5], leader: [2] } }, vars: { minPrice: 1, maxProfit: 8 } },
+            { text: "End. Maximum profit with one transaction is 8.", highlights: { price: { leader: [2,5] } }, vars: { result: 8 } }
+          ]
+        }
+      },
+      {
+        id: "maximum-occurred-in-n-ranges",
+        title: "Maximum Occurred in N Ranges",
+        topic: "Arrays",
+        difficulty: "Medium",
+        source: "https://www.geeksforgeeks.org/problems/maximum-occured-integer4602/1",
+        problem: `Given n ranges [l, r], find the maximum occurred integer in all ranges. If multiple, return the smallest one.`,
+        examples: [
+          { input: `ranges = [[1,6],[3,9],[2,8]]`, output: `3`, explanation: `3 appears in all ranges.` }
+        ],
+        solution: `class Solution {
+    public int maxOccured(int[][] ranges) {
+        int maxR = 0;
+        for (int[] r : ranges) maxR = Math.max(maxR, r[1]);
+
+        int[] freq = new int[maxR + 2]; // difference array
+        for (int[] r : ranges) {
+            freq[r[0]] += 1;      // range starts
+            freq[r[1] + 1] -= 1;  // range ends after r[1]
+        }
+
+        int maxCount = 0, curr = 0, ans = 0;
+        for (int i = 0; i <= maxR; i++) {
+            curr += freq[i]; // prefix sum gives occurrences at i
+            if (curr > maxCount) {
+                maxCount = curr;
+                ans = i;
+            }
+        }
+        return ans;
+    }
+}
+
+/*
+Example walkthrough:
+ranges = [1,6],[3,9],[2,8]
+
+diff: +1 at 1, -1 at 7, +1 at 3, -1 at 10, +1 at 2, -1 at 9
+prefix counts by i: 1:1,2:2,3:3,4:3,5:3,6:3,7:2,8:2,9:1
+
+Max count is 3 at i=3.
+Output: 3
+*/`,
+        notes: `Time: O(n + maxR), Space: O(maxR). Difference array + prefix sum sweep.`,
+        animation: {
+          description: "Difference array marks range starts/ends; prefix sum gives occurrences.",
+          rows: [{ label: "i", values: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, { label: "cnt", values: [1, 2, 3, 3, 3, 3, 2, 2, 1] }],
+          steps: [
+            { text: "Apply difference updates for ranges [1,6],[3,9],[2,8].", highlights: { i: { compare: [0,1,2,5,7,8] } }, vars: { ranges: "3 ranges" } },
+            { text: "Prefix sum gives counts: 1,2,3,3,3,3,2,2,1.", highlights: { cnt: { leader: [0,1,2,3,4,5,6,7,8] } }, vars: { counts: "computed" } },
+            { text: "Maximum count is 3 at smallest index i=3.", highlights: { i: { current: [2] }, cnt: { leader: [2] } }, vars: { maxCount: 3, result: 3 } }
+          ]
+        }
+      },
+      {
+        id: "count-substrings-with-abc",
+        title: "Count Substrings with a, b and c",
+        topic: "Strings",
+        difficulty: "Medium",
+        source: "https://www.geeksforgeeks.org/problems/count-substring/1",
+        problem: `Given a string consisting of only 'a', 'b', and 'c', count the number of substrings that contain at least one occurrence of all three characters.`,
+        examples: [
+          { input: `s = "abcabc"`, output: `10` },
+          { input: `s = "aaacb"`, output: `3` }
+        ],
+        solution: `class Solution {
+    public int countSubstring(String s) {
+        int n = s.length();
+        int[] last = {-1, -1, -1}; // last index of a,b,c
+        int ans = 0;
+
+        for (int i = 0; i < n; i++) {
+            char ch = s.charAt(i);
+            last[ch - 'a'] = i; // update last seen index
+
+            // If all a,b,c seen, substrings ending at i starting from 0..min(last) are valid.
+            int minLast = Math.min(last[0], Math.min(last[1], last[2]));
+            if (minLast != -1) {
+                ans += minLast + 1;
+            }
+        }
+        return ans;
+    }
+}
+
+/*
+Example walkthrough:
+s = "aaacb"
+
+i=0 'a': last=[0,-1,-1], min=-1
+i=1 'a': last=[1,-1,-1]
+i=2 'a': last=[2,-1,-1]
+i=3 'c': last=[2,-1,3]
+i=4 'b': last=[2,4,3], min=2 -> ans += 3
+
+Output: 3
+*/`,
+        notes: `Time: O(n), Space: O(1). Track last seen positions of a,b,c.`,
+        animation: {
+          description: "Track last seen index of a,b,c; add min(lastA,lastB,lastC)+1.",
+          rows: [{ label: "s", values: ["a","a","a","c","b"] }],
+          steps: [
+            { text: "i=0..2 see 'a's: lastA moves, b/c missing.", highlights: { s: { compare: [0,1,2] } }, vars: { lastA: 2, lastB: -1, lastC: -1, ans: 0 } },
+            { text: "i=3 sees 'c': lastC=3, still missing b.", highlights: { s: { current: [3] } }, vars: { lastA: 2, lastB: -1, lastC: 3, ans: 0 } },
+            { text: "i=4 sees 'b': lastB=4, min(last)=2, ans+=3.", highlights: { s: { current: [4], leader: [0,1,2] } }, vars: { lastA: 2, lastB: 4, lastC: 3, minLast: 2, ans: 3 } },
+            { text: "All substrings ending at 4 starting 0..2 are valid. Result 3.", highlights: { s: { leader: [0,1,2,3,4] } }, vars: { result: 3 } }
+          ]
+        }
+      },
+      {
+        id: "buildings-receiving-sunlight",
+        title: "Buildings Receiving Sunlight",
+        topic: "Arrays",
+        difficulty: "Easy",
+        source: "https://www.geeksforgeeks.org/problems/buildings-receiving-sunlight3032/1",
+        problem: `Given heights of buildings in a row, sunlight comes from the left. Count how many buildings receive sunlight. A building receives sunlight if it is taller than all buildings to its left.`,
+        examples: [
+          { input: `arr = [7, 4, 8, 2, 9]`, output: `3`, explanation: `Buildings with heights 7, 8, 9 receive sunlight.` }
+        ],
+        solution: `class Solution {
+    public int longest(int[] arr) {
+        int count = 0;
+        int maxLeft = -1; // prefix max from left
+
+        for (int i = 0; i < arr.length; i++) {
+            // If current building is taller than all on left, it gets sunlight.
+            if (arr[i] > maxLeft) {
+                count++;
+                maxLeft = arr[i]; // update prefix maximum
+            }
+        }
+        return count;
+    }
+}
+
+/*
+Example walkthrough:
+arr = [7,4,8,2,9], maxLeft=-1, count=0
+
+i=0,7>-1  -> count=1, maxLeft=7
+i=1,4>7   -> no
+i=2,8>7   -> count=2, maxLeft=8
+i=3,2>8   -> no
+i=4,9>8   -> count=3, maxLeft=9
+
+Output: 3
+*/`,
+        notes: `Time: O(n), Space: O(1). Prefix maximum from left.`,
+        animation: {
+          description: "Count buildings taller than all previous (prefix max from left).",
+          rows: [{ label: "arr", values: [7, 4, 8, 2, 9] }],
+          steps: [
+            { text: "i=0: 7 > -1, receives sunlight. maxLeft=7.", highlights: { arr: { current: [0], leader: [0] } }, vars: { maxLeft: 7, count: 1 } },
+            { text: "i=1: 4 > 7 is false, blocked.", highlights: { arr: { current: [1], leader: [0] } }, vars: { maxLeft: 7, count: 1 } },
+            { text: "i=2: 8 > 7, receives sunlight. maxLeft=8.", highlights: { arr: { current: [2], leader: [0,2] } }, vars: { maxLeft: 8, count: 2 } },
+            { text: "i=3: 2 > 8 false. i=4: 9 > 8 true, receives sunlight.", highlights: { arr: { current: [4], leader: [0,2,4] } }, vars: { maxLeft: 9, count: 3, result: 3 } }
+          ]
+        }
+      },
+      {
+        id: "distinct-adjacent-element",
+        title: "Distinct Adjacent Element",
+        topic: "Arrays",
+        difficulty: "Medium",
+        source: "https://www.geeksforgeeks.org/problems/distinct-adjacent-element2121/1",
+        problem: `Given an array arr[], check if it is possible to rearrange elements so that no two adjacent elements are the same.`,
+        examples: [
+          { input: `arr = [1, 1, 2, 2, 3]`, output: `true` },
+          { input: `arr = [1, 1, 1, 2]`, output: `false` }
+        ],
+        solution: `class Solution {
+    public boolean distinctAdjacentElement(int[] arr) {
+        int n = arr.length;
+        HashMap<Integer, Integer> freq = new HashMap<>();
+
+        // Count frequency of each element.
+        for (int x : arr) {
+            freq.put(x, freq.getOrDefault(x, 0) + 1);
+        }
+
+        int maxFreq = 0;
+        for (int f : freq.values()) maxFreq = Math.max(maxFreq, f);
+
+        // If most frequent element can fit in alternate positions, answer is true.
+        // Condition: maxFreq <= (n + 1) / 2
+        return maxFreq <= (n + 1) / 2;
+    }
+}
+
+/*
+Example walkthrough:
+arr = [1,1,2,2,3], n=5
+freq: {1:2,2:2,3:1}, maxFreq=2
+(n+1)/2 = 3, 2 <= 3 => true
+
+arr = [1,1,1,2], n=4
+freq: {1:3,2:1}, maxFreq=3
+(n+1)/2 = 2, 3 <= 2 => false
+*/`,
+        notes: `Time: O(n), Space: O(n). Frequency check: max frequency must fit in alternate slots.`,
+        animation: {
+          description: "Check if max frequency can be placed in alternate positions.",
+          rows: [{ label: "arr", values: [1, 1, 2, 2, 3] }],
+          steps: [
+            { text: "Count frequencies: 1->2, 2->2, 3->1.", highlights: { arr: { compare: [0,1,2,3,4] } }, vars: { freq: "{1:2,2:2,3:1}" } },
+            { text: "maxFreq = 2, n = 5, allowed = (5+1)/2 = 3.", highlights: { arr: { leader: [0,1] } }, vars: { maxFreq: 2, allowed: 3 } },
+            { text: "2 <= 3, so rearrangement is possible. Example: [1,2,1,3,2].", highlights: { arr: { leader: [0,1,2,3,4] } }, vars: { result: "true" } }
+          ]
+        }
+      }
     ]
   },
   {
@@ -1513,6 +2274,166 @@ Output: [1,2,3,6,9,8,7,4,5]
                 output: `[1,2,3,6,9,8,7,4,5]`
               }
             }
+          ]
+        }
+      }
+    ],
+    practiceQuestions: [
+      {
+        id: "matrix-in-snake-pattern",
+        title: "Matrix in Snake Pattern",
+        topic: "2D Array",
+        difficulty: "Easy",
+        source: "https://www.geeksforgeeks.org/problems/print-matrix-in-snake-pattern-1587115621/1",
+        problem: `Given a matrix of size n x n, print the matrix in snake pattern. Even-indexed rows are printed left to right, odd-indexed rows are printed right to left.`,
+        examples: [
+          { input: `mat = [[1,2,3],[4,5,6],[7,8,9]]`, output: `[1, 2, 3, 6, 5, 4, 7, 8, 9]` }
+        ],
+        solution: `class Solution {
+    static ArrayList<Integer> snakePattern(int[][] matrix) {
+        ArrayList<Integer> ans = new ArrayList<>();
+        int n = matrix.length;
+
+        for (int i = 0; i < n; i++) {
+            if (i % 2 == 0) {
+                // Even row: left to right.
+                for (int j = 0; j < n; j++) {
+                    ans.add(matrix[i][j]);
+                }
+            } else {
+                // Odd row: right to left.
+                for (int j = n - 1; j >= 0; j--) {
+                    ans.add(matrix[i][j]);
+                }
+            }
+        }
+        return ans;
+    }
+}
+
+/*
+Example walkthrough:
+mat = [[1,2,3],[4,5,6],[7,8,9]]
+
+i=0 (even): 1,2,3
+i=1 (odd):  6,5,4
+i=2 (even): 7,8,9
+
+Output: [1,2,3,6,5,4,7,8,9]
+*/`,
+        notes: `Time: O(n^2), Space: O(1) extra excluding output. Alternate row direction.`,
+        animation: {
+          description: "Even rows left-to-right, odd rows right-to-left.",
+          rows: [{ label: "r0", values: [1, 2, 3] }, { label: "r1", values: [4, 5, 6] }, { label: "r2", values: [7, 8, 9] }],
+          steps: [
+            { text: "Row 0 (even): traverse left to right.", highlights: { r0: { leader: [0,1,2] } }, vars: { output: "[1,2,3]" } },
+            { text: "Row 1 (odd): traverse right to left.", highlights: { r0: { leader: [0,1,2] }, r1: { leader: [0,1,2] } }, vars: { output: "[1,2,3,6,5,4]" } },
+            { text: "Row 2 (even): traverse left to right. Done.", highlights: { r0: { leader: [0,1,2] }, r1: { leader: [0,1,2] }, r2: { leader: [0,1,2] } }, vars: { output: "[1,2,3,6,5,4,7,8,9]" } }
+          ]
+        }
+      },
+      {
+        id: "transpose-of-matrix",
+        title: "Transpose of Matrix",
+        topic: "2D Array",
+        difficulty: "Easy",
+        source: "https://www.geeksforgeeks.org/problems/transpose-of-matrix-1587115621/1",
+        problem: `Given a square matrix mat[][], find its transpose. Transpose means mat[i][j] becomes mat[j][i].`,
+        examples: [
+          { input: `mat = [[1,1,1,1],[2,2,2,2],[3,3,3,3],[4,4,4,4]]`, output: `[[1,2,3,4],[1,2,3,4],[1,2,3,4],[1,2,3,4]]` }
+        ],
+        solution: `class Solution {
+    public void transpose(int n, int[][] mat) {
+        // Swap across diagonal for square matrix.
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                int temp = mat[i][j];
+                mat[i][j] = mat[j][i]; // swap with mirrored element
+                mat[j][i] = temp;
+            }
+        }
+    }
+}
+
+/*
+Example walkthrough:
+mat = [[1,2],[3,4]], n=2
+
+i=0,j=1: swap mat[0][1]=2 with mat[1][0]=3
+Result: [[1,3],[2,4]]
+*/`,
+        notes: `Time: O(n^2), Space: O(1). In-place transpose for square matrix by swapping across main diagonal.`,
+        animation: {
+          description: "Swap mat[i][j] with mat[j][i] for j > i.",
+          rows: [{ label: "r0", values: [1, 2, 3] }, { label: "r1", values: [4, 5, 6] }, { label: "r2", values: [7, 8, 9] }],
+          steps: [
+            { text: "Initial 3x3 matrix.", highlights: { r0: { compare: [0,1,2] }, r1: { compare: [0,1,2] }, r2: { compare: [0,1,2] } }, vars: { matrix: "[[1,2,3],[4,5,6],[7,8,9]]" } },
+            { text: "Swap (0,1)<->(1,0): 2 <-> 4.", highlights: { r0: { current: [1] }, r1: { current: [0] } }, vars: { swap: "(0,1),(1,0)" } },
+            { text: "Swap (0,2)<->(2,0): 3 <-> 7. Swap (1,2)<->(2,1): 6 <-> 8.", highlights: { r0: { current: [2] }, r2: { current: [0] }, r1: { compare: [2] }, r2_bak: { compare: [1] } }, vars: { result: "[[1,4,7],[2,5,8],[3,6,9]]" } },
+            { text: "Transpose complete.", highlights: { r0: { leader: [0,1,2] }, r1: { leader: [0,1,2] }, r2: { leader: [0,1,2] } }, vars: { result: "[[1,4,7],[2,5,8],[3,6,9]]" } }
+          ]
+        }
+      },
+      {
+        id: "rotate-matrix-by-90",
+        title: "Rotate Matrix by 90",
+        topic: "2D Array",
+        difficulty: "Medium",
+        source: "https://www.geeksforgeeks.org/problems/rotate-by-90-degree-1587115621/1",
+        problem: `Given a square matrix mat[][], rotate it by 90 degrees in anti-clockwise direction without using extra space.`,
+        examples: [
+          { input: `mat = [[1,2,3],[4,5,6],[7,8,9]]`, output: `[[3,6,9],[2,5,8],[1,4,7]]` }
+        ],
+        solution: `class Solution {
+    static void rotateby90(int[][] mat) {
+        int n = mat.length;
+
+        // Step 1: Transpose the matrix.
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                int temp = mat[i][j];
+                mat[i][j] = mat[j][i];
+                mat[j][i] = temp;
+            }
+        }
+
+        // Step 2: Reverse each column (or reverse rows after transpose depending on direction).
+        // For anti-clockwise: transpose then reverse each column.
+        for (int j = 0; j < n; j++) {
+            int top = 0, bottom = n - 1;
+            while (top < bottom) {
+                int temp = mat[top][j];
+                mat[top][j] = mat[bottom][j];
+                mat[bottom][j] = temp;
+                top++;
+                bottom--;
+            }
+        }
+    }
+}
+
+/*
+Example walkthrough:
+mat = [[1,2,3],[4,5,6],[7,8,9]]
+
+Transpose:
+[[1,4,7],[2,5,8],[3,6,9]]
+
+Reverse each column:
+col0: 1,2,3 -> 3,2,1
+col1: 4,5,6 -> 6,5,4
+col2: 7,8,9 -> 9,8,7
+
+Result: [[3,6,9],[2,5,8],[1,4,7]]
+*/`,
+        notes: `Time: O(n^2), Space: O(1). Anti-clockwise 90: transpose + reverse each column.`,
+        animation: {
+          description: "Anti-clockwise 90°: transpose, then reverse each column.",
+          rows: [{ label: "r0", values: [1, 2, 3] }, { label: "r1", values: [4, 5, 6] }, { label: "r2", values: [7, 8, 9] }],
+          steps: [
+            { text: "Original matrix.", highlights: { r0: { compare: [0,1,2] }, r1: { compare: [0,1,2] }, r2: { compare: [0,1,2] } }, vars: { state: "original" } },
+            { text: "After transpose: [[1,4,7],[2,5,8],[3,6,9]].", highlights: { r0: { leader: [0,1,2] }, r1: { leader: [0,1,2] }, r2: { leader: [0,1,2] } }, vars: { state: "transposed" } },
+            { text: "Reverse each column to get anti-clockwise 90° result.", highlights: { r0: { leader: [0,1,2] }, r1: { leader: [0,1,2] }, r2: { leader: [0,1,2] } }, vars: { result: "[[3,6,9],[2,5,8],[1,4,7]]" } }
           ]
         }
       }

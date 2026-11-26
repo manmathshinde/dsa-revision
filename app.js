@@ -72,7 +72,8 @@ function getRoute() {
 function findQuestion(classId, questionId) {
   const classItem = course.find((c) => c.id === classId);
   if (!classItem) return null;
-  const question = (classItem.questions || []).find((q) => q.id === questionId);
+  const allQuestions = [...(classItem.questions || []), ...(classItem.practiceQuestions || [])];
+  const question = allQuestions.find((q) => q.id === questionId);
   if (!question) return null;
   return { classItem, question };
 }
@@ -194,8 +195,11 @@ function renderAnimation(container, animation) {
 function getOrderedQuestions() {
   const ordered = [];
   course.forEach((classItem) => {
-    const questions = Array.isArray(classItem.questions) ? classItem.questions : [];
-    questions.forEach((question) => {
+    const groups = [
+      ...(Array.isArray(classItem.questions) ? classItem.questions : []),
+      ...(Array.isArray(classItem.practiceQuestions) ? classItem.practiceQuestions : [])
+    ];
+    groups.forEach((question) => {
       ordered.push({
         classId: classItem.id,
         classTitle: classItem.title || classItem.id || "Untitled Class",
@@ -227,31 +231,40 @@ function renderList() {
     const title = el("h3", null, classItem.title || classItem.id || "Untitled Class");
     block.appendChild(title);
 
+    const renderQuestionGroup = (label, questions) => {
+      if (!Array.isArray(questions) || questions.length === 0) return;
+      block.appendChild(el("h4", "subsection-title", label));
+      const list = el("ul", "question-list");
+      questions.forEach((question) => {
+        const item = el("li");
+        const link = el("a", null, question.title || question.id || "Untitled Question");
+        link.href = `#/${encodeURIComponent(classItem.id)}/${encodeURIComponent(question.id)}`;
+        item.appendChild(link);
+
+        const metaParts = [];
+        if (question.topic) metaParts.push(question.topic);
+        if (question.difficulty) metaParts.push(question.difficulty);
+        if (metaParts.length) {
+          item.appendChild(document.createTextNode(` (${metaParts.join(", ")})`));
+        }
+
+        list.appendChild(item);
+      });
+      block.appendChild(list);
+    };
+
     const questions = Array.isArray(classItem.questions) ? classItem.questions : [];
-    if (questions.length === 0) {
+    const practiceQuestions = Array.isArray(classItem.practiceQuestions) ? classItem.practiceQuestions : [];
+
+    if (questions.length === 0 && practiceQuestions.length === 0) {
       block.appendChild(el("p", "empty", "No questions in this class yet."));
       listView.appendChild(block);
       return;
     }
 
-    const list = el("ul", "question-list");
-    questions.forEach((question) => {
-      const item = el("li");
-      const link = el("a", null, question.title || question.id || "Untitled Question");
-      link.href = `#/${encodeURIComponent(classItem.id)}/${encodeURIComponent(question.id)}`;
-      item.appendChild(link);
+    renderQuestionGroup("Questions", questions);
+    renderQuestionGroup("Practice Questions", practiceQuestions);
 
-      const metaParts = [];
-      if (question.topic) metaParts.push(question.topic);
-      if (question.difficulty) metaParts.push(question.difficulty);
-      if (metaParts.length) {
-        item.appendChild(document.createTextNode(` (${metaParts.join(", ")})`));
-      }
-
-      list.appendChild(item);
-    });
-
-    block.appendChild(list);
     listView.appendChild(block);
   });
 }
