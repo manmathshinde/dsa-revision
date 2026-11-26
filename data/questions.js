@@ -301,7 +301,95 @@ Query [2,4]: pref[5]-pref[2] = 15-3 = 12
 
 Output: [6, 9, 12]
 */`,
-        notes: `Time: O(n+q), Space: O(n). Prefix sum gives O(1) range sum per query.`
+        notes: `Time: O(n+q), Space: O(n). Prefix sum gives O(1) range sum per query.`,
+        animation: {
+          description: `Build prefix sum array, then answer each query as pref[r+1] - pref[l].`,
+          rows: [
+            {
+              label: `arr`,
+              values: [1, 2, 3, 4, 5]
+            },
+            {
+              label: `pref`,
+              values: [0, 1, 3, 6, 10, 15]
+            }
+          ],
+          steps: [
+            {
+              text: `Build prefix sum: pref[0]=0, pref[i+1]=pref[i]+arr[i].`,
+              highlights: {
+                arr: {
+                  leader: [0, 1, 2, 3, 4]
+                },
+                pref: {
+                  leader: [0, 1, 2, 3, 4, 5]
+                }
+              },
+              vars: {
+                pref: `[0,1,3,6,10,15]`
+              }
+            },
+            {
+              text: `Query [0,2]: sum = pref[3] - pref[0] = 6 - 0 = 6.`,
+              highlights: {
+                arr: {
+                  compare: [0, 1, 2]
+                },
+                pref: {
+                  current: [3],
+                  compare: [0]
+                }
+              },
+              vars: {
+                query: `[0,2]`,
+                sum: `6-0=6`
+              }
+            },
+            {
+              text: `Query [1,3]: sum = pref[4] - pref[1] = 10 - 1 = 9.`,
+              highlights: {
+                arr: {
+                  compare: [1, 2, 3]
+                },
+                pref: {
+                  current: [4],
+                  compare: [1]
+                }
+              },
+              vars: {
+                query: `[1,3]`,
+                sum: `10-1=9`
+              }
+            },
+            {
+              text: `Query [2,4]: sum = pref[5] - pref[2] = 15 - 3 = 12.`,
+              highlights: {
+                arr: {
+                  compare: [2, 3, 4]
+                },
+                pref: {
+                  current: [5],
+                  compare: [2]
+                }
+              },
+              vars: {
+                query: `[2,4]`,
+                sum: `15-3=12`
+              }
+            },
+            {
+              text: `All queries answered using prefix sums.`,
+              highlights: {
+                pref: {
+                  leader: [0, 1, 2, 3, 4, 5]
+                }
+              },
+              vars: {
+                result: `[6, 9, 12]`
+              }
+            }
+          ]
+        }
       },
       {
         id: "max-subarray-sum-of-size-k",
@@ -363,7 +451,66 @@ Prefix sum note:
 A fixed window sum can also be computed as pref[j+1] - pref[i].
 Sliding window avoids extra prefix array and is O(1) space.
 */`,
-        notes: `Time: O(n), Space: O(1). Sliding window; can also be understood via prefix sums.`
+        notes: `Time: O(n), Space: O(1). Sliding window; can also be understood via prefix sums.`,
+        animation: {
+          description: `Sliding window of fixed size k: add incoming, remove outgoing.`,
+          rows: [
+            {
+              label: `arr`,
+              values: [100, 200, 300, 400]
+            }
+          ],
+          steps: [
+            {
+              text: `Build first window of size k=2: [100,200]. windowSum=300.`,
+              highlights: {
+                arr: {
+                  current: [0, 1]
+                }
+              },
+              vars: {
+                k: 2,
+                windowSum: 300,
+                maxSum: 300
+              }
+            },
+            {
+              text: `Slide right: add arr[2]=300, remove arr[0]=100. window [200,300].`,
+              highlights: {
+                arr: {
+                  current: [1, 2]
+                }
+              },
+              vars: {
+                windowSum: `300+300-100=500`,
+                maxSum: 500
+              }
+            },
+            {
+              text: `Slide right: add arr[3]=400, remove arr[1]=200. window [300,400].`,
+              highlights: {
+                arr: {
+                  current: [2, 3]
+                }
+              },
+              vars: {
+                windowSum: `500+400-200=700`,
+                maxSum: 700
+              }
+            },
+            {
+              text: `End of array. Maximum window sum is 700.`,
+              highlights: {
+                arr: {
+                  leader: [2, 3]
+                }
+              },
+              vars: {
+                result: 700
+              }
+            }
+          ]
+        }
       },
       {
         id: "two-sum-problem",
@@ -417,7 +564,89 @@ num=10: complement=6,  found in seen -> return true
 
 Output: true
 */`,
-        notes: `Time: O(n), Space: O(n). Hashing approach; useful when array is unsorted.`
+        notes: `Time: O(n), Space: O(n). Hashing approach; useful when array is unsorted.`,
+        animation: {
+          description: `Check each number's complement in a hash set; add current number to set.`,
+          rows: [
+            {
+              label: `arr`,
+              values: [1, 4, 45, 6, 10, 8]
+            }
+          ],
+          steps: [
+            {
+              text: `num=1, complement=15. Not in seen. Add 1.`,
+              highlights: {
+                arr: {
+                  current: [0]
+                }
+              },
+              vars: {
+                target: 16,
+                complement: 15,
+                seen: `{1}`,
+                found: `false`
+              }
+            },
+            {
+              text: `num=4, complement=12. Not in seen. Add 4.`,
+              highlights: {
+                arr: {
+                  current: [1]
+                }
+              },
+              vars: {
+                target: 16,
+                complement: 12,
+                seen: `{1,4}`,
+                found: `false`
+              }
+            },
+            {
+              text: `num=45, complement=-29. Not in seen. Add 45.`,
+              highlights: {
+                arr: {
+                  current: [2]
+                }
+              },
+              vars: {
+                target: 16,
+                complement: -29,
+                seen: `{1,4,45}`,
+                found: `false`
+              }
+            },
+            {
+              text: `num=6, complement=10. Not in seen. Add 6.`,
+              highlights: {
+                arr: {
+                  current: [3]
+                }
+              },
+              vars: {
+                target: 16,
+                complement: 10,
+                seen: `{1,4,45,6}`,
+                found: `false`
+              }
+            },
+            {
+              text: `num=10, complement=6. Found in seen! Pair is (6,10).`,
+              highlights: {
+                arr: {
+                  current: [4],
+                  leader: [3, 4]
+                }
+              },
+              vars: {
+                target: 16,
+                complement: 6,
+                seen: `{1,4,45,6}`,
+                found: `true`
+              }
+            }
+          ]
+        }
       },
       {
         id: "trapping-rain-water",
@@ -481,7 +710,122 @@ water:      0  3  1  3  0   -> min(L,R)-arr[i]
 Total water = 0+3+1+3+0 = 7
 Output: 7
 */`,
-        notes: `Time: O(n), Space: O(n). Uses prefix max and suffix max arrays.`
+        notes: `Time: O(n), Space: O(n). Uses prefix max and suffix max arrays.`,
+        animation: {
+          description: `Water at i = min(leftMax[i], rightMax[i]) - arr[i].`,
+          rows: [
+            {
+              label: `arr`,
+              values: [3, 0, 2, 0, 4]
+            },
+            {
+              label: `leftMax`,
+              values: [3, 3, 3, 3, 4]
+            },
+            {
+              label: `rightMax`,
+              values: [4, 4, 4, 4, 4]
+            }
+          ],
+          steps: [
+            {
+              text: `Build leftMax (prefix max) from left to right.`,
+              highlights: {
+                leftMax: {
+                  leader: [0, 1, 2, 3, 4]
+                },
+                arr: {
+                  compare: [0, 1, 2, 3, 4]
+                }
+              },
+              vars: {
+                leftMax: `[3,3,3,3,4]`
+              }
+            },
+            {
+              text: `Build rightMax (suffix max) from right to left.`,
+              highlights: {
+                rightMax: {
+                  leader: [0, 1, 2, 3, 4]
+                },
+                arr: {
+                  compare: [0, 1, 2, 3, 4]
+                }
+              },
+              vars: {
+                rightMax: `[4,4,4,4,4]`
+              }
+            },
+            {
+              text: `i=1: min(3,4)-0 = 3 units of water.`,
+              highlights: {
+                arr: {
+                  current: [1]
+                },
+                leftMax: {
+                  compare: [1]
+                },
+                rightMax: {
+                  compare: [1]
+                }
+              },
+              vars: {
+                i: 1,
+                waterAtI: 3,
+                total: 3
+              }
+            },
+            {
+              text: `i=2: min(3,4)-2 = 1 unit of water.`,
+              highlights: {
+                arr: {
+                  current: [2]
+                },
+                leftMax: {
+                  compare: [2]
+                },
+                rightMax: {
+                  compare: [2]
+                }
+              },
+              vars: {
+                i: 2,
+                waterAtI: 1,
+                total: 4
+              }
+            },
+            {
+              text: `i=3: min(3,4)-0 = 3 units of water.`,
+              highlights: {
+                arr: {
+                  current: [3]
+                },
+                leftMax: {
+                  compare: [3]
+                },
+                rightMax: {
+                  compare: [3]
+                }
+              },
+              vars: {
+                i: 3,
+                waterAtI: 3,
+                total: 7
+              }
+            },
+            {
+              text: `i=0,4 have water 0. Total trapped water = 7.`,
+              highlights: {
+                arr: {
+                  leader: [1, 2, 3]
+                }
+              },
+              vars: {
+                result: 7
+              }
+            }
+          ]
+        }
       },
       {
         id: "kadanes-algorithm",
@@ -537,7 +881,121 @@ Prefix-sum intuition:
 subarray sum(i,j) = pref[j] - pref[i-1], and Kadane efficiently tracks
 the best running subarray ending at each index.
 */`,
-        notes: `Time: O(n), Space: O(1). Kadane's algorithm; related to prefix-sum difference intuition.`
+        notes: `Time: O(n), Space: O(1). Kadane's algorithm; related to prefix-sum difference intuition.`,
+        animation: {
+          description: `Track maxEnding at current index and maxSoFar globally.`,
+          rows: [
+            {
+              label: `arr`,
+              values: [2, 3, -8, 7, -1, 2, 3]
+            }
+          ],
+          steps: [
+            {
+              text: `i=0: initialize maxEnding=2, maxSoFar=2.`,
+              highlights: {
+                arr: {
+                  current: [0]
+                }
+              },
+              vars: {
+                i: 0,
+                "arr[i]": 2,
+                maxEnding: 2,
+                maxSoFar: 2
+              }
+            },
+            {
+              text: `i=1: maxEnding=max(3,2+3)=5, maxSoFar=5.`,
+              highlights: {
+                arr: {
+                  current: [1],
+                  leader: [0, 1]
+                }
+              },
+              vars: {
+                i: 1,
+                "arr[i]": 3,
+                maxEnding: 5,
+                maxSoFar: 5
+              }
+            },
+            {
+              text: `i=2: maxEnding=max(-8,5-8)=-3, maxSoFar stays 5.`,
+              highlights: {
+                arr: {
+                  current: [2]
+                }
+              },
+              vars: {
+                i: 2,
+                "arr[i]": -8,
+                maxEnding: -3,
+                maxSoFar: 5
+              }
+            },
+            {
+              text: `i=3: maxEnding=max(7,-3+7)=7. Start fresh at 7. maxSoFar=7.`,
+              highlights: {
+                arr: {
+                  current: [3],
+                  leader: [3]
+                }
+              },
+              vars: {
+                i: 3,
+                "arr[i]": 7,
+                maxEnding: 7,
+                maxSoFar: 7
+              }
+            },
+            {
+              text: `i=4: maxEnding=max(-1,7-1)=6, maxSoFar=7.`,
+              highlights: {
+                arr: {
+                  current: [4],
+                  leader: [3, 4]
+                }
+              },
+              vars: {
+                i: 4,
+                "arr[i]": -1,
+                maxEnding: 6,
+                maxSoFar: 7
+              }
+            },
+            {
+              text: `i=5: maxEnding=max(2,6+2)=8, maxSoFar=8.`,
+              highlights: {
+                arr: {
+                  current: [5],
+                  leader: [3, 4, 5]
+                }
+              },
+              vars: {
+                i: 5,
+                "arr[i]": 2,
+                maxEnding: 8,
+                maxSoFar: 8
+              }
+            },
+            {
+              text: `i=6: maxEnding=max(3,8+3)=11, maxSoFar=11. Best subarray found.`,
+              highlights: {
+                arr: {
+                  current: [6],
+                  leader: [3, 4, 5, 6]
+                }
+              },
+              vars: {
+                i: 6,
+                "arr[i]": 3,
+                maxEnding: 11,
+                maxSoFar: 11
+              }
+            }
+          ]
+        }
       },
       {
         id: "indexes-of-subarray-sum",
@@ -606,7 +1064,90 @@ Prefix-sum relation:
 Window sum(l,r) = pref[r+1] - pref[l].
 With non-negative numbers, sliding window is an efficient way to find target.
 */`,
-        notes: `Time: O(n), Space: O(1). Uses sliding window; for non-negative arrays it aligns with prefix-sum window behavior.`
+        notes: `Time: O(n), Space: O(1). Uses sliding window; for non-negative arrays it aligns with prefix-sum window behavior.`,
+        animation: {
+          description: `Sliding window (non-negative array): expand right, shrink left while sum > target.`,
+          rows: [
+            {
+              label: `arr`,
+              values: [1, 2, 3, 7, 5]
+            }
+          ],
+          steps: [
+            {
+              text: `right=0: add arr[0]=1. currentSum=1.`,
+              highlights: {
+                arr: {
+                  current: [0]
+                }
+              },
+              vars: {
+                left: 0,
+                right: 0,
+                currentSum: 1,
+                target: 12
+              }
+            },
+            {
+              text: `right=1: add arr[1]=2. currentSum=3.`,
+              highlights: {
+                arr: {
+                  current: [0, 1]
+                }
+              },
+              vars: {
+                left: 0,
+                right: 1,
+                currentSum: 3,
+                target: 12
+              }
+            },
+            {
+              text: `right=2: add arr[2]=3. currentSum=6.`,
+              highlights: {
+                arr: {
+                  current: [0, 1, 2]
+                }
+              },
+              vars: {
+                left: 0,
+                right: 2,
+                currentSum: 6,
+                target: 12
+              }
+            },
+            {
+              text: `right=3: add arr[3]=7. currentSum=13 > 12, shrink from left.`,
+              highlights: {
+                arr: {
+                  current: [0, 1, 2, 3],
+                  compare: [0]
+                }
+              },
+              vars: {
+                left: 0,
+                right: 3,
+                currentSum: 13,
+                target: 12
+              }
+            },
+            {
+              text: `Remove arr[0]=1: currentSum=12, left=1. Sum matches target.`,
+              highlights: {
+                arr: {
+                  leader: [1, 2, 3]
+                }
+              },
+              vars: {
+                left: 1,
+                right: 3,
+                currentSum: 12,
+                target: 12,
+                result: `[2, 4] (1-based)`
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -691,7 +1232,85 @@ n=3, m=4
 
 Output: [1,2,3,4,8,12,11,10,9,5]
 */`,
-        notes: `Time: O(n*m) in worst degenerate case, effectively O(n+m) boundary elements. Space: O(1) extra excluding output.`
+        notes: `Time: O(n*m) in worst degenerate case, effectively O(n+m) boundary elements. Space: O(1) extra excluding output.`,
+        animation: {
+          description: `Traverse top row, right column, bottom row, left column in clockwise order.`,
+          rows: [
+            {
+              label: `r0`,
+              values: [1, 2, 3, 4]
+            },
+            {
+              label: `r1`,
+              values: [5, 6, 7, 8]
+            },
+            {
+              label: `r2`,
+              values: [9, 10, 11, 12]
+            }
+          ],
+          steps: [
+            {
+              text: `Traverse top row left to right: 1,2,3,4.`,
+              highlights: {
+                r0: {
+                  leader: [0, 1, 2, 3]
+                }
+              },
+              vars: {
+                output: `[1,2,3,4]`
+              }
+            },
+            {
+              text: `Traverse right column top to bottom (middle row): 8.`,
+              highlights: {
+                r0: {
+                  leader: [0, 1, 2, 3]
+                },
+                r1: {
+                  leader: [3]
+                }
+              },
+              vars: {
+                output: `[1,2,3,4,8]`
+              }
+            },
+            {
+              text: `Traverse bottom row right to left: 12,11,10,9.`,
+              highlights: {
+                r0: {
+                  leader: [0, 1, 2, 3]
+                },
+                r1: {
+                  leader: [3]
+                },
+                r2: {
+                  leader: [0, 1, 2, 3]
+                }
+              },
+              vars: {
+                output: `[1,2,3,4,8,12,11,10,9]`
+              }
+            },
+            {
+              text: `Traverse left column bottom to top (middle row): 5.`,
+              highlights: {
+                r0: {
+                  leader: [0, 1, 2, 3]
+                },
+                r1: {
+                  leader: [0, 3]
+                },
+                r2: {
+                  leader: [0, 1, 2, 3]
+                }
+              },
+              vars: {
+                output: `[1,2,3,4,8,12,11,10,9,5]`
+              }
+            }
+          ]
+        }
       },
       {
         id: "spiral-traversal-of-matrix",
@@ -781,7 +1400,121 @@ Round 2 (top==bottom==1, left==right==1):
 
 Output: [1,2,3,6,9,8,7,4,5]
 */`,
-        notes: `Time: O(n*m), Space: O(1) extra excluding output. Boundary pointers define the current layer.`
+        notes: `Time: O(n*m), Space: O(1) extra excluding output. Boundary pointers define the current layer.`,
+        animation: {
+          description: `Move boundaries inward: top row, right col, bottom row, left col.`,
+          rows: [
+            {
+              label: `r0`,
+              values: [1, 2, 3]
+            },
+            {
+              label: `r1`,
+              values: [4, 5, 6]
+            },
+            {
+              label: `r2`,
+              values: [7, 8, 9]
+            }
+          ],
+          steps: [
+            {
+              text: `Top row left to right: 1,2,3. top becomes 1.`,
+              highlights: {
+                r0: {
+                  leader: [0, 1, 2]
+                }
+              },
+              vars: {
+                top: 1,
+                bottom: 2,
+                left: 0,
+                right: 2,
+                output: `[1,2,3]`
+              }
+            },
+            {
+              text: `Right column top to bottom: 6,9. right becomes 1.`,
+              highlights: {
+                r0: {
+                  leader: [0, 1, 2]
+                },
+                r1: {
+                  leader: [2]
+                },
+                r2: {
+                  leader: [2]
+                }
+              },
+              vars: {
+                top: 1,
+                bottom: 2,
+                left: 0,
+                right: 1,
+                output: `[1,2,3,6,9]`
+              }
+            },
+            {
+              text: `Bottom row right to left: 8,7. bottom becomes 1.`,
+              highlights: {
+                r0: {
+                  leader: [0, 1, 2]
+                },
+                r1: {
+                  leader: [2]
+                },
+                r2: {
+                  leader: [0, 1, 2]
+                }
+              },
+              vars: {
+                top: 1,
+                bottom: 1,
+                left: 0,
+                right: 1,
+                output: `[1,2,3,6,9,8,7]`
+              }
+            },
+            {
+              text: `Left column bottom to top: 4. left becomes 1.`,
+              highlights: {
+                r0: {
+                  leader: [0, 1, 2]
+                },
+                r1: {
+                  leader: [0, 2]
+                },
+                r2: {
+                  leader: [0, 1, 2]
+                }
+              },
+              vars: {
+                top: 1,
+                bottom: 1,
+                left: 1,
+                right: 1,
+                output: `[1,2,3,6,9,8,7,4]`
+              }
+            },
+            {
+              text: `Last remaining element: 5. Spiral complete.`,
+              highlights: {
+                r0: {
+                  leader: [0, 1, 2]
+                },
+                r1: {
+                  leader: [0, 1, 2]
+                },
+                r2: {
+                  leader: [0, 1, 2]
+                }
+              },
+              vars: {
+                output: `[1,2,3,6,9,8,7,4,5]`
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -852,7 +1585,84 @@ i=9, ch='d', top='a'    -> no match, push 'd'      => st="ad"
 End of string, st is not empty.
 Output: "ad"
 */`,
-        notes: `Time: O(n), Space: O(n). Uses StringBuilder as a stack of characters. Replace with your own solution if needed.`
+        notes: `Time: O(n), Space: O(n). Uses StringBuilder as a stack of characters. Replace with your own solution if needed.`,
+        animation: {
+          description: `Use stack: same char as top -> pop pair, else push. (example: abbac)`,
+          rows: [
+            {
+              label: `in`,
+              values: [`a`, `b`, `b`, `a`, `c`]
+            }
+          ],
+          steps: [
+            {
+              text: `ch='a': stack empty, push 'a'.`,
+              highlights: {
+                in: {
+                  current: [0]
+                }
+              },
+              vars: {
+                ch: `a`,
+                action: `push`,
+                stack: `[a]`
+              }
+            },
+            {
+              text: `ch='b': top 'a' != 'b', push 'b'.`,
+              highlights: {
+                in: {
+                  current: [1]
+                }
+              },
+              vars: {
+                ch: `b`,
+                action: `push`,
+                stack: `[a,b]`
+              }
+            },
+            {
+              text: `ch='b': top 'b' == 'b', pop pair.`,
+              highlights: {
+                in: {
+                  current: [2]
+                }
+              },
+              vars: {
+                ch: `b`,
+                action: `pop pair`,
+                stack: `[a]`
+              }
+            },
+            {
+              text: `ch='a': top 'a' == 'a', pop pair.`,
+              highlights: {
+                in: {
+                  current: [3]
+                }
+              },
+              vars: {
+                ch: `a`,
+                action: `pop pair`,
+                stack: `[]`
+              }
+            },
+            {
+              text: `ch='c': stack empty, push 'c'. Result is 'c'.`,
+              highlights: {
+                in: {
+                  current: [4]
+                }
+              },
+              vars: {
+                ch: `c`,
+                action: `push`,
+                stack: `[c]`,
+                result: `"c"`
+              }
+            }
+          ]
+        }
       },
       {
         id: "next-greater-element",
@@ -928,7 +1738,104 @@ i=0, arr[0]=1:
 Final res: [3, 4, 4, -1]
 Output: [3, 4, 4, -1]
 */`,
-        notes: `Time: O(n), Space: O(n). Monotonic stack, traversed right to left. Replace with your own solution if needed.`
+        notes: `Time: O(n), Space: O(n). Monotonic stack, traversed right to left. Replace with your own solution if needed.`,
+        animation: {
+          description: `Traverse right to left; pop smaller/equal elements from stack.`,
+          rows: [
+            {
+              label: `arr`,
+              values: [1, 3, 2, 4]
+            },
+            {
+              label: `res`,
+              values: [3, 4, 4, -1]
+            }
+          ],
+          steps: [
+            {
+              text: `i=3, arr[3]=4: stack empty -> res[3]=-1, push 4.`,
+              highlights: {
+                arr: {
+                  current: [3]
+                },
+                res: {
+                  leader: [3]
+                }
+              },
+              vars: {
+                i: 3,
+                "arr[i]": 4,
+                stack: `[4]`,
+                "res[3]": -1
+              }
+            },
+            {
+              text: `i=2, arr[2]=2: top 4>2 -> res[2]=4, push 2.`,
+              highlights: {
+                arr: {
+                  current: [2]
+                },
+                res: {
+                  leader: [2, 3]
+                }
+              },
+              vars: {
+                i: 2,
+                "arr[i]": 2,
+                stack: `[4,2]`,
+                "res[2]": 4
+              }
+            },
+            {
+              text: `i=1, arr[1]=3: pop 2 (<=3), top 4>3 -> res[1]=4, push 3.`,
+              highlights: {
+                arr: {
+                  current: [1]
+                },
+                res: {
+                  leader: [1, 2, 3]
+                }
+              },
+              vars: {
+                i: 1,
+                "arr[i]": 3,
+                stack: `[4,3]`,
+                "res[1]": 4
+              }
+            },
+            {
+              text: `i=0, arr[0]=1: top 3>1 -> res[0]=3, push 1.`,
+              highlights: {
+                arr: {
+                  current: [0]
+                },
+                res: {
+                  leader: [0, 1, 2, 3]
+                }
+              },
+              vars: {
+                i: 0,
+                "arr[i]": 1,
+                stack: `[4,3,1]`,
+                "res[0]": 3
+              }
+            },
+            {
+              text: `Done. Next greater elements are [3,4,4,-1].`,
+              highlights: {
+                arr: {
+                  leader: [0, 1, 2, 3]
+                },
+                res: {
+                  leader: [0, 1, 2, 3]
+                }
+              },
+              vars: {
+                result: `[3,4,4,-1]`
+              }
+            }
+          ]
+        }
       },
       {
         id: "reverse-a-string-using-stack",
@@ -984,7 +1891,91 @@ Pop phase:
 
 Output: "skeeG"
 */`,
-        notes: `Time: O(n), Space: O(n). Stack LIFO gives reverse order. Replace with your own solution if needed.`
+        notes: `Time: O(n), Space: O(n). Stack LIFO gives reverse order. Replace with your own solution if needed.`,
+        animation: {
+          description: `Push chars onto stack, then pop to reverse (LIFO).`,
+          rows: [
+            {
+              label: `in`,
+              values: [`G`, `e`, `e`, `k`, `s`]
+            },
+            {
+              label: `out`,
+              values: [`s`, `k`, `e`, `e`, `G`]
+            }
+          ],
+          steps: [
+            {
+              text: `Push all chars: G,e,e,k,s. Stack top is 's'.`,
+              highlights: {
+                in: {
+                  leader: [0, 1, 2, 3, 4]
+                }
+              },
+              vars: {
+                stack: `[G,e,e,k,s]`,
+                phase: `push done`
+              }
+            },
+            {
+              text: `Pop 's' -> out gets 's'.`,
+              highlights: {
+                in: {
+                  compare: [4]
+                },
+                out: {
+                  leader: [0]
+                }
+              },
+              vars: {
+                popped: `s`,
+                out: `s`
+              }
+            },
+            {
+              text: `Pop 'k' -> out gets 'sk'.`,
+              highlights: {
+                in: {
+                  compare: [3]
+                },
+                out: {
+                  leader: [0, 1]
+                }
+              },
+              vars: {
+                popped: `k`,
+                out: `sk`
+              }
+            },
+            {
+              text: `Pop 'e' -> out gets 'ske'.`,
+              highlights: {
+                in: {
+                  compare: [2]
+                },
+                out: {
+                  leader: [0, 1, 2]
+                }
+              },
+              vars: {
+                popped: `e`,
+                out: `ske`
+              }
+            },
+            {
+              text: `Pop 'e','G' -> out becomes 'skeeG'.`,
+              highlights: {
+                out: {
+                  leader: [0, 1, 2, 3, 4]
+                }
+              },
+              vars: {
+                popped: `e,G`,
+                result: `"skeeG"`
+              }
+            }
+          ]
+        }
       }
     ]
   }
