@@ -1,3 +1,5 @@
+import { systemDesignJavaClass } from "./system-design-java.js";
+
 export const course = [
   {
     id: "arrays",
@@ -2465,24 +2467,33 @@ Return the resulting string, or "-1" if the string becomes empty.`,
         ],
         solution: `class Solution {
     public static String removePair(String s) {
-        // Use StringBuilder as a stack to keep characters that are not removed.
-        StringBuilder st = new StringBuilder();
+        // Java Stack stores characters that survive after adjacent duplicate removals.
+        Stack<Character> stack = new Stack<>();
 
         // Process each character one by one from left to right.
         for (int i = 0; i < s.length(); i++) {
             char ch = s.charAt(i); // Current character.
-            int n = st.length();    // Current stack size.
 
             // If stack top is same as current character, they form an adjacent duplicate pair.
-            if (n > 0 && st.charAt(n - 1) == ch) {
-                st.deleteCharAt(n - 1); // Pop: remove the pair.
+            if (!stack.isEmpty() && stack.peek() == ch) {
+                stack.pop(); // Pop: remove the matched top and drop current char (pair removed).
             } else {
-                st.append(ch); // Push: keep character for future checks.
+                stack.push(ch); // Push: keep character for future checks.
             }
         }
 
-        // If stack becomes empty, return "-1" as per problem statement.
-        return st.length() == 0 ? "-1" : st.toString();
+        // If stack becomes empty, all characters were removed in pairs.
+        if (stack.isEmpty()) {
+            return "-1";
+        }
+
+        // Build result from bottom to top of stack (original left-to-right order).
+        StringBuilder result = new StringBuilder();
+        for (char c : stack) {
+            result.append(c);
+        }
+
+        return result.toString();
     }
 }
 
@@ -2490,25 +2501,26 @@ Return the resulting string, or "-1" if the string becomes empty.`,
 Example walkthrough:
 Input: s = "aaabbaaccd"
 
-Initial: st = ""
+Initial: stack = []
 
-i=0, ch='a', st=""      -> no match, push 'a'      => st="a"
-i=1, ch='a', top='a'    -> match, pop pair         => st=""
-i=2, ch='a', st=""      -> no match, push 'a'      => st="a"
-i=3, ch='b', top='a'    -> no match, push 'b'      => st="ab"
-i=4, ch='b', top='b'    -> match, pop pair         => st="a"
-i=5, ch='a', top='a'    -> match, pop pair         => st=""
-i=6, ch='a', st=""      -> no match, push 'a'      => st="a"
-i=7, ch='c', top='a'    -> no match, push 'c'      => st="ac"
-i=8, ch='c', top='c'    -> match, pop pair         => st="a"
-i=9, ch='d', top='a'    -> no match, push 'd'      => st="ad"
+i=0, ch='a', stack=[]         -> empty, push 'a'         => [a]
+i=1, ch='a', top='a' == 'a'   -> match, pop pair         => []
+i=2, ch='a', stack=[]         -> empty, push 'a'         => [a]
+i=3, ch='b', top='a' != 'b'   -> push 'b'                => [a, b]
+i=4, ch='b', top='b' == 'b'   -> match, pop pair         => [a]
+i=5, ch='a', top='a' == 'a'   -> match, pop pair         => []
+i=6, ch='a', stack=[]         -> empty, push 'a'         => [a]
+i=7, ch='c', top='a' != 'c'   -> push 'c'                => [a, c]
+i=8, ch='c', top='c' == 'c'   -> match, pop pair         => [a]
+i=9, ch='d', top='a' != 'd'   -> push 'd'                => [a, d]
 
-End of string, st is not empty.
+End of string, stack is not empty.
+Build result from bottom to top: "ad"
 Output: "ad"
 */`,
-        notes: `Time: O(n), Space: O(n). Uses StringBuilder as a stack of characters. Replace with your own solution if needed.`,
+        notes: `Time: O(n), Space: O(n). Uses Java Stack<Character> to remove adjacent duplicate pairs. Replace with your own solution if needed.`,
         animation: {
-          description: `Use stack: same char as top -> pop pair, else push. (example: abbac)`,
+          description: `Use Java Stack<Character>: check stack.peek() against current char. Same char -> pop pair; different/empty -> push. (example: abbac)`,
           rows: [
             {
               label: `in`,
@@ -2517,7 +2529,7 @@ Output: "ad"
           ],
           steps: [
             {
-              text: `ch='a': stack empty, push 'a'.`,
+              text: `ch='a': stack is empty, so push 'a'.`,
               highlights: {
                 in: {
                   current: [0]
@@ -2525,12 +2537,13 @@ Output: "ad"
               },
               vars: {
                 ch: `a`,
+                top: `empty`,
                 action: `push`,
                 stack: `[a]`
               }
             },
             {
-              text: `ch='b': top 'a' != 'b', push 'b'.`,
+              text: `ch='b': top is 'a', different from 'b', so push 'b'.`,
               highlights: {
                 in: {
                   current: [1]
@@ -2538,12 +2551,13 @@ Output: "ad"
               },
               vars: {
                 ch: `b`,
+                top: `a`,
                 action: `push`,
-                stack: `[a,b]`
+                stack: `[a, b]`
               }
             },
             {
-              text: `ch='b': top 'b' == 'b', pop pair.`,
+              text: `ch='b': top is 'b', same as current, so pop pair (pop top, skip ch).`,
               highlights: {
                 in: {
                   current: [2]
@@ -2551,12 +2565,13 @@ Output: "ad"
               },
               vars: {
                 ch: `b`,
+                top: `b`,
                 action: `pop pair`,
                 stack: `[a]`
               }
             },
             {
-              text: `ch='a': top 'a' == 'a', pop pair.`,
+              text: `ch='a': top is 'a', same as current, so pop pair. Stack becomes empty.`,
               highlights: {
                 in: {
                   current: [3]
@@ -2564,12 +2579,13 @@ Output: "ad"
               },
               vars: {
                 ch: `a`,
+                top: `a`,
                 action: `pop pair`,
                 stack: `[]`
               }
             },
             {
-              text: `ch='c': stack empty, push 'c'. Result is 'c'.`,
+              text: `ch='c': stack is empty, so push 'c'. End: build result from stack bottom-to-top => "c".`,
               highlights: {
                 in: {
                   current: [4]
@@ -2577,6 +2593,7 @@ Output: "ad"
               },
               vars: {
                 ch: `c`,
+                top: `empty`,
                 action: `push`,
                 stack: `[c]`,
                 result: `"c"`
@@ -2899,5 +2916,6 @@ Output: "skeeG"
         }
       }
     ]
-  }
+  },
+  systemDesignJavaClass
 ];

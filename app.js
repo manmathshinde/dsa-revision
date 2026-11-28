@@ -153,6 +153,17 @@ function renderAnimation(container, animation) {
       return;
     }
 
+    const rowValues = step.rowValues || {};
+    Object.entries(rowValues).forEach(([rowLabel, values]) => {
+      const cells = rowRefs[rowLabel] || [];
+      (values || []).forEach((value, i) => {
+        const cell = cells[i];
+        if (!cell) return;
+        const valueEl = cell.querySelector(".animation-value");
+        if (valueEl) valueEl.textContent = String(value);
+      });
+    });
+
     const highlights = step.highlights || {};
     Object.entries(highlights).forEach(([rowLabel, states]) => {
       const cells = rowRefs[rowLabel] || [];
@@ -304,6 +315,7 @@ function renderDetail(classId, questionId) {
   clearNode(detailView);
   listView.classList.add("hidden");
   detailView.classList.remove("hidden");
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
 
   const back = el("a", "back-link", "<- Back to all questions");
   back.href = "#/";
@@ -349,6 +361,11 @@ function renderDetail(classId, questionId) {
   if (question.notes) {
     detailView.appendChild(el("h3", null, "Notes"));
     detailView.appendChild(el("div", "note", question.notes));
+  }
+
+  if (question.intuition) {
+    detailView.appendChild(el("h3", null, "Intuition (Simple Explanation)"));
+    detailView.appendChild(el("div", "note", question.intuition));
   }
 
   detailView.appendChild(el("h3", null, "Solution (Java)"));
@@ -428,6 +445,7 @@ function render() {
   clearNode(detailView);
   listView.classList.add("hidden");
   detailView.classList.remove("hidden");
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   const back = el("a", "back-link", "<- Back to all questions");
   back.href = "#/";
   detailView.appendChild(back);
