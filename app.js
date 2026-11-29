@@ -242,25 +242,27 @@ function renderList() {
     const title = el("h3", null, classItem.title || classItem.id || "Untitled Class");
     block.appendChild(title);
 
+    const appendQuestionItem = (list, question) => {
+      const item = el("li");
+      const link = el("a", null, question.title || question.id || "Untitled Question");
+      link.href = `#/${encodeURIComponent(classItem.id)}/${encodeURIComponent(question.id)}`;
+      item.appendChild(link);
+
+      const metaParts = [];
+      if (question.topic) metaParts.push(question.topic);
+      if (question.difficulty) metaParts.push(question.difficulty);
+      if (metaParts.length) {
+        item.appendChild(document.createTextNode(` (${metaParts.join(", ")})`));
+      }
+
+      list.appendChild(item);
+    };
+
     const renderQuestionGroup = (label, questions) => {
       if (!Array.isArray(questions) || questions.length === 0) return;
       block.appendChild(el("h4", "subsection-title", label));
       const list = el("ul", "question-list");
-      questions.forEach((question) => {
-        const item = el("li");
-        const link = el("a", null, question.title || question.id || "Untitled Question");
-        link.href = `#/${encodeURIComponent(classItem.id)}/${encodeURIComponent(question.id)}`;
-        item.appendChild(link);
-
-        const metaParts = [];
-        if (question.topic) metaParts.push(question.topic);
-        if (question.difficulty) metaParts.push(question.difficulty);
-        if (metaParts.length) {
-          item.appendChild(document.createTextNode(` (${metaParts.join(", ")})`));
-        }
-
-        list.appendChild(item);
-      });
+      questions.forEach((question) => appendQuestionItem(list, question));
       block.appendChild(list);
     };
 
