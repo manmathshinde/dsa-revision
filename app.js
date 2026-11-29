@@ -2,6 +2,27 @@ import { course } from "./data/questions.js";
 
 const listView = document.getElementById("list-view");
 const detailView = document.getElementById("detail-view");
+const themeToggle = document.getElementById("theme-toggle");
+const THEME_KEY = "dsa-revision-theme";
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeToggle.textContent = theme === "dark" ? "White theme" : "Dark theme";
+  themeToggle.setAttribute(
+    "aria-label",
+    theme === "dark" ? "Switch to white theme" : "Switch to dark theme"
+  );
+}
+
+applyTheme(document.documentElement.dataset.theme || "dark");
+
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(nextTheme);
+  try {
+    localStorage.setItem(THEME_KEY, nextTheme);
+  } catch (_) {}
+});
 
 function clearNode(node) {
   while (node.firstChild) {

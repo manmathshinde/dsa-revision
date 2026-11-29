@@ -3540,7 +3540,7 @@ Output: [-1,1,-1,0,3,4]
   },
   {
     id: "queue",
-    title: "Queue",
+    title: "Class 4 - Queue",
     questions: [
       {
         id: "stack-using-queue",

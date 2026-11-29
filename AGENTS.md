@@ -22,4 +22,5 @@
 - Practice questions are a flat list; do not add topic subheadings in the UI.
 - When an animation uses `rowValues`, provide it in every step so Previous navigation stays correct.
 - Prefer canonical GFG source URLs when a supplied link permanently redirects.
+- Theme uses `data-theme` on `<html>`; default is dark, explicit choice persists in localStorage key `dsa-revision-theme`; theme colors are variables in `styles.css`.
 - When adding or updating DSA questions, load the `add-dsa-question` skill.
