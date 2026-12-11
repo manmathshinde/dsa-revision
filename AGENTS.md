@@ -8,7 +8,7 @@
 ## Structure
 - `index.html`: app shell; loads `styles.css` and `app.js`.
 - `app.js`: hash routing and DOM rendering. List view renders each class with flat `Questions` and `Practice Questions` subsections only; `topic` is inline metadata, not a subheading. Includes prev/next nav, Java syntax highlighting, and animation renderer.
-- `data/questions.js`: course aggregator. Imports `systemDesignJavaClass`; defines Arrays, 2D Array, Stack, and Queue classes inline; exports `course = [{id,title,questions:[...],practiceQuestions?:[...]}]`.
+- `data/questions.js`: course aggregator. Imports `systemDesignJavaClass`; defines Arrays, 2D Array, Stack, Queue, and Hashing classes inline; exports `course = [{id,title,questions:[...],practiceQuestions?:[...]}]`.
 - `data/system-design-java.js`: System Design - Java Implementations class/questions.
 - `styles.css`: minimal study-focused styling, responsive/mobile adjustments, monospace code blocks and light token colors.
 
