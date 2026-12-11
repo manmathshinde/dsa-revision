@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "note": "Agent index. Read this first to locate the target class file and question IDs. Keep in sync when adding/moving/removing questions.",
+  "course": [
+    {
+      "id": "arrays",
+      "title": "Class 1 - Arrays",
+      "file": "data/classes/arrays.js",
+      "questions": [
+        "leaders-in-an-array",
+        "equilibrium-point",
+        "sum-of-queries",
+        "max-subarray-sum-of-size-k",
+        "two-sum-problem",
+        "trapping-rain-water",
+        "kadanes-algorithm",
+        "indexes-of-subarray-sum"
+      ],
+      "practiceQuestions": [
+        "maximum-index",
+        "move-all-zeroes-to-end",
+        "rotate-array",
+        "maximum-circular-subarray-sum",
+        "majority-element-practice",
+        "smallest-positive-missing-number",
+        "happiest-triplet",
+        "next-permutation",
+        "stock-buy-and-sell-limit-1",
+        "maximum-occurred-in-n-ranges",
+        "count-substrings-with-abc",
+        "buildings-receiving-sunlight",
+        "distinct-adjacent-element",
+        "overlapping-intervals"
+      ]
+    },
+    {
+      "id": "two-d-array",
+      "title": "Class 2 - 2D Array",
+      "file": "data/classes/two-d-array.js",
+      "questions": [
+        "boundary-traversal-of-matrix",
+        "spiral-traversal-of-matrix"
+      ],
+      "practiceQuestions": [
+        "matrix-in-snake-pattern",
+        "transpose-of-matrix",
+        "rotate-matrix-by-90"
+      ]
+    },
+    {
+      "id": "stack",
+      "title": "Class 3 - Stack",
+      "file": "data/classes/stack.js",
+      "questions": [
+        "removing-consecutive-duplicates-2",
+        "next-greater-element",
+        "reverse-a-string-using-stack",
+        "parenthesis-checker",
+        "stock-span"
+      ],
+      "practiceQuestions": [
+        "previous-greater-element",
+        "next-smaller-element",
+        "previous-smaller-element"
+      ]
+    },
+    {
+      "id": "queue",
+      "title": "Class 4 - Queue",
+      "file": "data/classes/queue.js",
+      "questions": [
+        "stack-using-queue",
+        "reverse-first-k-of-queue",
+        "k-sized-subarray-maximum",
+        "generate-binary-numbers"
+      ],
+      "practiceQuestions": [
+        "queue-using-two-stacks",
+        "queue-reversal",
+        "longest-subarray-with-limited-pairwise-difference"
+      ]
+    },
+    {
+      "id": "hashing",
+      "title": "Class 5 - Hashing",
+      "file": "data/classes/hashing.js",
+      "questions": [
+        "hashing-for-pair-1",
+        "hashing-for-pair-2",
+        "count-pairs-with-given-sum",
+        "winner-of-an-election",
+        "subarray-with-0-sum",
+        "zero-sum-subarrays",
+        "longest-subarray-with-sum-k"
+      ],
+      "practiceQuestions": [
+        "common-code-hashing-for-pair",
+        "two-arrays-permutation-check",
+        "count-non-repeated-elements",
+        "subarrays-with-sum-k"
+      ]
+    },
+    {
+      "id": "system-design-java",
+      "title": "System Design - Java Implementations",
+      "file": "data/system-design-java.js",
+      "questions": [
+        "circuit-breaker",
+        "custom-thread-pool",
+        "thread-safe-lru-cache",
+        "token-bucket-rate-limiter",
+        "producer-consumer-blockingqueue",
+        "retry-exponential-backoff",
+        "concurrent-cache-ttl",
+        "idempotency-key-mechanism",
+        "simplified-message-broker",
+        "distributed-lock-abstraction"
+      ],
+      "practiceQuestions": []
+    }
+  ]
+}

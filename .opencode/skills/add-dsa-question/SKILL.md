@@ -9,34 +9,35 @@ Use this skill when the user asks to add, update, or fix a DSA question in this 
 
 ## Workflow
 
-1. Confirm placement:
-   - Main `questions` when the user says “in list”, “main questions”, or gives no practice wording.
-   - `practiceQuestions` when the user says “practice question(s)”.
-   - Choose the class by the question’s real topic, not by the URL or a typo.
-   - Existing inline classes in `data/questions.js`: `arrays`, `two-d-array`, `stack`, `queue`. System Design lives in `data/system-design-java.js`.
+1. Locate target (read-first, minimal context):
+   - Read `data/manifest.json` to find the class, its `file`, and existing question IDs. Do not read unrelated class files.
+   - Main `questions` when the user says "in list", "main questions", or gives no practice wording. `practiceQuestions` when they say "practice question(s)".
+   - Choose class by the question's real topic, not by URL/typo.
+   - File map: `arrays` -> `data/classes/arrays.js` (`arraysClass`), `two-d-array` -> `data/classes/two-d-array.js` (`twoDArrayClass`), `stack` -> `data/classes/stack.js` (`stackClass`), `queue` -> `data/classes/queue.js` (`queueClass`), `hashing` -> `data/classes/hashing.js` (`hashingClass`), System Design -> `data/system-design-java.js` (`systemDesignJavaClass`).
+   - New class only: create `data/classes/<id>.js` exporting `<camel>Class`, then add import+entry in `data/questions.js` (display order) and add a class entry in `data/manifest.json`.
 
-2. Verify the GFG problem details:
+2. Verify GFG problem details:
    - Problem name, difficulty, topic tags, examples, and exact Java signature/class name.
    - Use the canonical URL if the supplied URL permanently redirects.
 
-3. Add a stable ID:
-   - Lowercase kebab-case, e.g. `queue-using-two-stacks`.
-   - Never change an existing ID used by a URL hash.
+3. Add/update the question:
+   - Stable lowercase kebab-case `id` (e.g. `queue-using-two-stacks`). Never change an existing ID used by a URL hash.
+   - Edit only the target class file. Add the object to `questions` or `practiceQuestions`.
+   - Add the same ID to the matching array in `data/manifest.json` in the same position. Keep manifest and class file in sync.
 
-4. Add the question fields:
-   - `id`, `title`, `topic`, `difficulty`, `source`
-   - `problem`, `intuition`, `examples`
-   - Java `solution` string, `notes`, optional `animation`
+4. Question fields (keep compact to save tokens):
+   - Required: `id`, `title`, `topic`, `difficulty`, `source`, `problem`, `intuition`, `examples` (1-2), `solution`, `notes`.
+   - `intuition`: short analogy + 2-4 steps. `notes`: time/space in one line.
+   - `solution`: exact GFG Java signature; minimal comments; no long walkthrough block.
+   - `animation` optional; keep <= 4 steps.
 
 5. Verify:
-   - Run syntax checks.
-   - Check class/question ID uniqueness.
-   - Check that the question appears in the right class and section.
+   - Syntax-check touched files (and `data/questions.js` if changed).
+   - Run manifest/ID check.
+   - Confirm question appears in right class/section and route works.
    - Commit/push only when the user asks.
 
 ## GFG verification snippet (PowerShell)
-
-Some GFG URLs return HTTP 308. Resolve the final URL first:
 
 ```powershell
 curl.exe -sSIL -A "Mozilla/5.0" "https://www.geeksforgeeks.org/problems/.../1" |
@@ -50,22 +51,17 @@ $url = 'https://www.geeksforgeeks.org/problems/.../1'
 $html = (Invoke-WebRequest -Uri $url -UseBasicParsing -Headers @{ 'User-Agent' = 'Mozilla/5.0' }).Content
 $m = [regex]::Match($html, '<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', 'Singleline')
 $data = $m.Groups[1].Value | ConvertFrom-Json
-
 $pd = $null
 foreach ($q in $data.props.pageProps.initialState.problemApi.queries.PSObject.Properties) {
-  if ($q.Name -like 'getProblemDetails*' -and $q.Value.data) {
-    $pd = $q.Value.data
-    break
-  }
+  if ($q.Name -like 'getProblemDetails*' -and $q.Value.data) { $pd = $q.Value.data; break }
 }
-
 $pd.problem_name
 $pd.difficulty
 ($pd.tags.topic_tags -join ', ')
 $pd.extra.initial_user_func.java.user_code
 ```
 
-Use the template’s exact method signature when writing the solution.
+Use the template's exact method signature when writing the solution.
 
 ## Question schema
 
@@ -77,73 +73,59 @@ Use the template’s exact method signature when writing the solution.
   difficulty: "Medium",
   source: "https://www.geeksforgeeks.org/...",
   problem: `Problem statement.`,
-  intuition: `Real-life analogy and simple steps.`,
+  intuition: `Short analogy and 2-4 steps.`,
   examples: [
     { input: `...`, output: `...`, explanation: `...` }
   ],
-  solution: `class Solution { ... }`,
-  notes: `Time and space complexity.`,
-  animation: { ... }
+  solution: `class Solution { /* exact GFG signature */ }`,
+  notes: `Time: O(...), Space: O(...).`,
+  animation: { /* optional, compact */ }
 }
 ```
-
-`intuition` renders as “Intuition (Simple Explanation)” before the solution. Solutions render as Java code with lightweight highlighting and are hidden behind Show/Hide.
 
 ## Class schema
 
 ```js
-{
+export const stackClass = {
   id: "stack",
   title: "Class 3 - Stack",
   questions: [],
   practiceQuestions: []
-}
+};
 ```
 
-The UI shows only `Questions` and `Practice Questions`. Do not add topic subheadings under practice questions; topic remains inline metadata.
+UI shows only `Questions` and `Practice Questions`. Do not add topic subheadings; topic is inline metadata.
 
 ## Animation schema
 
 ```js
 animation: {
   description: "Short explanation.",
-  rows: [
-    { label: "arr", values: [1, 2, 3] }
-  ],
+  rows: [{ label: "arr", values: [1, 2, 3] }],
   steps: [
     {
-      text: "What happens in this step.",
+      text: "What happens.",
       highlights: { arr: { current: [0], compare: [1], leader: [2] } },
       vars: { i: 0, result: "..." },
-      rowValues: { arr: [1, 2, 3] }
+      rowValues: { arr: [1, 2, 3] } // only if values change; then include in EVERY step
     }
   ]
 }
 ```
 
-- Prefer static rows/final results with `highlights` and `vars`.
-- If `rowValues` is used, include it in **every** step so Previous navigation stays correct.
-- Keep step text compact and beginner-friendly.
+- Prefer static `rows` + `highlights` + `vars`; keep <= 4 steps.
+- If `rowValues` is used, include it in every step (Previous navigation depends on it).
 
 ## Verification commands
 
 ```powershell
-node --check app.js
-node --check data/questions.js
-node --check data/system-design-java.js
+node --check app.js data/questions.js data/classes/arrays.js data/classes/two-d-array.js data/classes/stack.js data/classes/queue.js data/classes/hashing.js data/system-design-java.js
 ```
 
-Check duplicate IDs:
+Manifest/ID check:
 
 ```powershell
-@'
-import { course } from "./data/questions.js";
-const ids = course.flatMap(c => [
-  c.id,
-  ...[...(c.questions || []), ...(c.practiceQuestions || [])].map(q => c.id + "/" + q.id)
-]);
-console.log([...new Set(ids.filter((x, i) => ids.indexOf(x) !== i))]);
-'@ | node --input-type=module
+node --input-type=module -e "import {course} from './data/questions.js'; import fs from 'fs'; const m=JSON.parse(fs.readFileSync('./data/manifest.json','utf8')); const a=course.map(c=>({id:c.id,questions:(c.questions||[]).map(q=>q.id),practiceQuestions:(c.practiceQuestions||[]).map(q=>q.id)})); const b=m.course.map(c=>({id:c.id,questions:c.questions||[],practiceQuestions:c.practiceQuestions||[]})); console.log(JSON.stringify(a)===JSON.stringify(b)?'MANIFEST OK':'MANIFEST MISMATCH'); console.log([...new Set(a.flatMap(c=>[c.id,...c.questions.map(q=>c.id+'/'+q),...c.practiceQuestions.map(q=>c.id+'/'+q)]).filter((x,i,arr)=>arr.indexOf(x)!==i))]);"
 ```
 
-Finally, run the static server and verify the list link and prev/next navigation.
+Then run `python -m http.server 8000` and verify the list link, detail page, and prev/next.
