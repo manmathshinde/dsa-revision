@@ -13,7 +13,7 @@ Use this skill when the user asks to add, update, or fix a DSA question in this 
    - Read `data/manifest.json` to find the class, its `file`, and existing question IDs. Do not read unrelated class files.
    - Main `questions` when the user says "in list", "main questions", or gives no practice wording. `practiceQuestions` when they say "practice question(s)".
    - Choose class by the question's real topic, not by URL/typo.
-   - File map: `arrays` -> `data/classes/arrays.js` (`arraysClass`), `two-d-array` -> `data/classes/two-d-array.js` (`twoDArrayClass`), `stack` -> `data/classes/stack.js` (`stackClass`), `queue` -> `data/classes/queue.js` (`queueClass`), `hashing` -> `data/classes/hashing.js` (`hashingClass`), System Design -> `data/system-design-java.js` (`systemDesignJavaClass`).
+   - File map: `arrays` -> `data/classes/arrays.js` (`arraysClass`), `two-d-array` -> `data/classes/two-d-array.js` (`twoDArrayClass`), `stack` -> `data/classes/stack.js` (`stackClass`), `queue` -> `data/classes/queue.js` (`queueClass`), `hashing` -> `data/classes/hashing.js` (`hashingClass`), `linked-list` -> `data/classes/linked-list.js` (`linkedListClass`), System Design -> `data/system-design-java.js` (`systemDesignJavaClass`).
    - New class only: create `data/classes/<id>.js` exporting `<camel>Class`, then add import+entry in `data/questions.js` (display order) and add a class entry in `data/manifest.json`.
 
 2. Verify GFG problem details:
@@ -119,7 +119,7 @@ animation: {
 ## Verification commands
 
 ```powershell
-node --check app.js data/questions.js data/classes/arrays.js data/classes/two-d-array.js data/classes/stack.js data/classes/queue.js data/classes/hashing.js data/system-design-java.js
+node --check app.js data/questions.js data/classes/arrays.js data/classes/two-d-array.js data/classes/stack.js data/classes/queue.js data/classes/hashing.js data/classes/linked-list.js data/system-design-java.js
 ```
 
 Manifest/ID check:

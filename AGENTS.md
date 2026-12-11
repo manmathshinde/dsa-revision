@@ -10,13 +10,13 @@
 - `app.js`: hash routing and DOM rendering. List view renders each class with flat `Questions` and `Practice Questions` subsections only; `topic` is inline metadata, not a subheading. Includes prev/next nav, Java syntax highlighting, and animation renderer.
 - `data/manifest.json`: small agent-facing index. Read this first to locate the target class file and existing question IDs; keep it in sync when adding/moving/removing questions.
 - `data/questions.js`: course aggregator only. Imports class modules and exports `course = [...]` in display order.
-- `data/classes/*.js`: one file per class (`arrays.js`, `two-d-array.js`, `stack.js`, `queue.js`, `hashing.js`), each exporting a class object with `questions` / `practiceQuestions`.
+- `data/classes/*.js`: one file per class (`arrays.js`, `two-d-array.js`, `stack.js`, `queue.js`, `hashing.js`, `linked-list.js`), each exporting a class object with `questions` / `practiceQuestions`.
 - `data/system-design-java.js`: System Design - Java Implementations class/questions.
 - `styles.css`: minimal study-focused styling, responsive/mobile adjustments, monospace code blocks and light token colors.
 
 ## Run / verify
 - Do not use `file://` (ES modules). From repo root run `python -m http.server 8000`, then open `http://localhost:8000`.
-- Syntax checks: `node --check app.js data/questions.js data/classes/arrays.js data/classes/two-d-array.js data/classes/stack.js data/classes/queue.js data/classes/hashing.js data/system-design-java.js` (or at minimum the touched files + `data/questions.js`).
+- Syntax checks: `node --check app.js data/questions.js data/classes/arrays.js data/classes/two-d-array.js data/classes/stack.js data/classes/queue.js data/classes/hashing.js data/classes/linked-list.js data/system-design-java.js` (or at minimum the touched files + `data/questions.js`).
 - Manifest/ID check (after question/class changes):
   - `node --input-type=module -e "import {course} from './data/questions.js'; import fs from 'fs'; const m=JSON.parse(fs.readFileSync('./data/manifest.json','utf8')); const a=course.map(c=>({id:c.id,questions:(c.questions||[]).map(q=>q.id),practiceQuestions:(c.practiceQuestions||[]).map(q=>q.id)})); const b=m.course.map(c=>({id:c.id,questions:c.questions||[],practiceQuestions:c.practiceQuestions||[]})); console.log(JSON.stringify(a)===JSON.stringify(b)?'MANIFEST OK':'MANIFEST MISMATCH'); console.log([...new Set(a.flatMap(c=>[c.id,...c.questions.map(q=>c.id+'/'+q),...c.practiceQuestions.map(q=>c.id+'/'+q)]).filter((x,i,arr)=>arr.indexOf(x)!==i))]);"`
 - Git may not be on PATH in PowerShell; installed at `C:\Program Files\Git\cmd\git.exe`.
