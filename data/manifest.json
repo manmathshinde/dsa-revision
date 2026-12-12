@@ -105,7 +105,8 @@
       "title": "Class 6 - Linked List",
       "file": "data/classes/linked-list.js",
       "questions": [
-        "remove-duplicates-sorted-linked-list"
+        "remove-duplicates-sorted-linked-list",
+        "implement-a-linked-list"
       ],
       "practiceQuestions": []
     },
